@@ -1,0 +1,77 @@
+import math
+
+# Завдання 3.1: арифметичні операції
+print("Task 3.1")
+a, b = map(int, input("Два цілі числа: ").split())
+print(f"{a} + {b} = {a + b}")
+print(f"{a} - {b} = {a - b}")
+print(f"{a} * {b} = {a * b}")
+print(f"{a} / {b} = {a / b:.2f}")
+print(f"{a} // {b} = {a // b}")
+print(f"{a} % {b} = {a % b}")
+
+# Завдання 3.2: секунди у формат години:хвилини:секунди
+print("\nTask 3.2")
+total_seconds = int(input("Кількість секунд: "))
+hours = total_seconds // 3600
+minutes = total_seconds % 3600 // 60
+seconds = total_seconds % 60
+print(f"{hours}:{minutes:02d}:{seconds:02d}")
+
+# Завдання 3.3: цифри тризначного числа та їх сума
+print("\nTask 3.3")
+number = int(input("Тризначне число: "))
+d1 = number // 100
+d2 = number // 10 % 10
+d3 = number % 10
+print(f"{d1} {d2} {d3}, sum = {d1 + d2 + d3}")
+
+# Завдання 3.4: довжина кола та площа круга
+print("\nTask 3.4")
+r = float(input("Радіус: "))
+circumference = 2 * math.pi * r
+disk_area = math.pi * r ** 2
+print(f"C = {circumference:.2f}, S = {disk_area:.2f}")
+
+# Завдання 3.5: відстань між двома точками
+print("\nTask 3.5")
+x1, y1, x2, y2 = map(float, input("x1 y1 x2 y2: ").split())
+distance = math.hypot(x2 - x1, y2 - y1)
+print(f"d = {distance:.2f}")
+
+# Завдання 3.6: прямокутний трикутник
+print("\nTask 3.6")
+leg1, leg2 = map(float, input("Два катети: ").split())
+c = math.hypot(leg1, leg2)
+perimeter = leg1 + leg2 + c
+area = leg1 * leg2 / 2
+print(f"c = {c:.2f}, P = {perimeter:.2f}, S = {area:.2f}")
+
+# Завдання 3.7: складні відсотки за 3 роки
+print("\nTask 3.7")
+deposit, rate = map(float, input("Сума вкладу та річна ставка (%): ").split())
+result = deposit * (1 + rate / 100) ** 3
+print(f"{result:.2f}")
+
+# Завдання 3.8: індекс маси тіла
+print("\nTask 3.8")
+mass, height = map(float, input("Маса (кг) та зріст (м): ").split())
+bmi = mass / height ** 2
+print(f"BMI = {bmi:.2f}")
+
+# Завдання 3.9: НСД та НСК
+print("\nTask 3.9")
+m, n = map(int, input("Два цілі числа: ").split())
+gcd = math.gcd(m, n)
+lcm = m * n // gcd
+print(f"GCD = {gcd}, LCM = {lcm}")
+
+# Завдання 3.10: вартість дзвінка з ПДВ
+print("\nTask 3.10")
+call_minutes, price, vat = map(float, input("Хвилини, ціна за хвилину, ПДВ (%): ").split())
+without_vat = call_minutes * price
+vat_amount = without_vat * vat / 100
+total = without_vat + vat_amount
+print(f"without VAT: {without_vat:.2f}")
+print(f"VAT:         {vat_amount:.2f}")
+print(f"total:       {total:.2f}")

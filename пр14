@@ -1,0 +1,647 @@
+"""Практичні завдання до розділу 14: класи та ієрархії класів (14.1-14.10)."""
+
+from abc import ABC, abstractmethod
+from math import gcd, hypot, isfinite, pi
+
+
+def check_number(value, name="значення"):
+    """Повертає value, якщо це скінченне число, інакше ValueError."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value):
+        raise ValueError(f"{name}: потрібне скінченне число, отримано {value!r}")
+    return value
+
+
+def check_positive(value, name="значення"):
+    """Повертає value, якщо це додатне число, інакше ValueError."""
+    if check_number(value, name) <= 0:
+        raise ValueError(f"{name}: число має бути додатним, отримано {value!r}")
+    return value
+
+
+def check_int(value, name="значення"):
+    """Повертає value, якщо це ціле число, інакше ValueError."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{name}: потрібне ціле число, отримано {value!r}")
+    return value
+
+
+def check_text(value, name="рядок"):
+    """Повертає непорожній рядок без зайвих пробілів, інакше ValueError."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{name}: потрібен непорожній рядок")
+    return value.strip()
+
+
+# ---------- 14.9 (базовий клас, потрібен для 14.1 і 14.2) ----------
+class Shape(ABC):
+    """Абстрактна плоска фігура."""
+
+    @abstractmethod
+    def area(self):
+        """Повертає площу фігури."""
+
+    @abstractmethod
+    def perimeter(self):
+        """Повертає периметр фігури."""
+
+    def __str__(self):
+        """Читабельний опис фігури."""
+        return f"{type(self).__name__}: площа {self.area():.2f}, периметр {self.perimeter():.2f}"
+
+
+# ---------- 14.1 ----------
+class Rectangle(Shape):
+    """Прямокутник зі сторонами a і b."""
+
+    def __init__(self, a, b):
+        """Створює прямокутник з додатними сторонами."""
+        self.a = check_positive(a, "a")
+        self.b = check_positive(b, "b")
+
+    def area(self):
+        """Повертає площу."""
+        return self.a * self.b
+
+    def perimeter(self):
+        """Повертає периметр."""
+        return 2 * (self.a + self.b)
+
+    def is_square(self):
+        """Перевіряє, чи є прямокутник квадратом."""
+        return self.a == self.b
+
+    @property
+    def diagonal(self):
+        """Довжина діагоналі."""
+        return hypot(self.a, self.b)
+
+    def __repr__(self):
+        """Подання для налагодження."""
+        return f"Rectangle({self.a!r}, {self.b!r})"
+
+
+# ---------- 14.2 ----------
+class Circle(Shape):
+    """Коло з радіусом r. Порівнюється за радіусом."""
+
+    def __init__(self, r):
+        """Створює коло з додатним радіусом."""
+        self.r = check_positive(r, "r")
+
+    def area(self):
+        """Повертає площу круга."""
+        return pi * self.r ** 2
+
+    def circumference(self):
+        """Повертає довжину кола."""
+        return 2 * pi * self.r
+
+    def perimeter(self):
+        """Периметр кола дорівнює його довжині."""
+        return self.circumference()
+
+    def scale(self, k):
+        """Множить радіус на додатний коефіцієнт k."""
+        self.r *= check_positive(k, "k")
+
+    def __eq__(self, other):
+        """Кола рівні, якщо рівні їхні радіуси."""
+        if not isinstance(other, Circle):
+            return NotImplemented
+        return self.r == other.r
+
+    def __lt__(self, other):
+        """Порівнює кола за радіусом."""
+        if not isinstance(other, Circle):
+            return NotImplemented
+        return self.r < other.r
+
+    def __repr__(self):
+        """Подання для налагодження."""
+        return f"Circle({self.r!r})"
+
+
+# ---------- 14.9 ----------
+class Triangle(Shape):
+    """Трикутник зі сторонами a, b, c."""
+
+    def __init__(self, a, b, c):
+        """Створює трикутник, перевіряючи нерівність трикутника."""
+        self.a = check_positive(a, "a")
+        self.b = check_positive(b, "b")
+        self.c = check_positive(c, "c")
+        if a + b <= c or a + c <= b or b + c <= a:
+            raise ValueError("Трикутник з такими сторонами не існує")
+
+    def area(self):
+        """Повертає площу за формулою Герона."""
+        p = self.perimeter() / 2
+        return (p * (p - self.a) * (p - self.b) * (p - self.c)) ** 0.5
+
+    def perimeter(self):
+        """Повертає периметр."""
+        return self.a + self.b + self.c
+
+    def __repr__(self):
+        """Подання для налагодження."""
+        return f"Triangle({self.a!r}, {self.b!r}, {self.c!r})"
+
+
+# ---------- 14.10 (Person) ----------
+class Person:
+    """Людина: прізвище та вік."""
+
+    def __init__(self, surname, age):
+        """Створює людину з перевіркою даних."""
+        self.surname = check_text(surname, "прізвище")
+        if not 0 <= check_int(age, "вік") <= 130:
+            raise ValueError("Вік має бути від 0 до 130")
+        self.age = age
+
+    def info(self):
+        """Повертає інформацію про людину."""
+        return f"{self.surname}, вік {self.age}"
+
+    def birthday(self):
+        """Збільшує вік на 1 рік."""
+        if self.age >= 130:
+            raise ValueError("Вік не може перевищувати 130")
+        self.age += 1
+
+    def __str__(self):
+        """Читабельний опис (поліморфно викликає info)."""
+        return self.info()
+
+    def __repr__(self):
+        """Подання для налагодження."""
+        return f"Person({self.surname!r}, {self.age!r})"
+
+
+# ---------- 14.3 і 14.10 (Student) ----------
+class Student(Person):
+    """Студент: прізвище, група, оцінки (0..100) та вік."""
+
+    def __init__(self, surname, group, grades=None, age=18):
+        """Створює студента; кожна оцінка перевіряється."""
+        super().__init__(surname, age)
+        self.group = check_text(group, "група")
+        self.grades = []
+        for score in grades or []:
+            self.add_grade(score)
+
+    def add_grade(self, score):
+        """Додає оцінку від 0 до 100."""
+        if not 0 <= check_number(score, "оцінка") <= 100:
+            raise ValueError("Оцінка має бути від 0 до 100")
+        self.grades.append(score)
+
+    def average(self):
+        """Повертає середній бал."""
+        if not self.grades:
+            raise ValueError("Немає оцінок")
+        return sum(self.grades) / len(self.grades)
+
+    def best(self):
+        """Повертає найкращу оцінку."""
+        if not self.grades:
+            raise ValueError("Немає оцінок")
+        return max(self.grades)
+
+    def ects(self):
+        """Повертає оцінку ECTS за середнім балом."""
+        avg = self.average()
+        for limit, letter in ((90, "A"), (82, "B"), (74, "C"), (64, "D"), (60, "E"), (35, "FX")):
+            if avg >= limit:
+                return letter
+        return "F"
+
+    def info(self):
+        """Повертає інформацію про студента."""
+        result = f"{self.average():.1f} ({self.ects()})" if self.grades else "немає оцінок"
+        return f"Студент {super().info()}, група {self.group}, середній бал: {result}"
+
+    def __len__(self):
+        """Кількість оцінок."""
+        return len(self.grades)
+
+    def __repr__(self):
+        """Подання для налагодження."""
+        return f"Student({self.surname!r}, {self.group!r}, {self.grades!r}, {self.age!r})"
+
+
+# ---------- 14.10 (Teacher, University) ----------
+class Teacher(Person):
+    """Викладач: прізвище, вік, предмет і стаж."""
+
+    def __init__(self, surname, age, subject, experience):
+        """Створює викладача з перевіркою даних."""
+        super().__init__(surname, age)
+        self.subject = check_text(subject, "предмет")
+        if not 0 <= check_int(experience, "стаж") <= age:
+            raise ValueError("Стаж має бути від 0 до віку викладача")
+        self.experience = experience
+
+    def info(self):
+        """Повертає інформацію про викладача."""
+        return f"Викладач {super().info()}, предмет: {self.subject}, стаж: {self.experience}"
+
+    def __repr__(self):
+        """Подання для налагодження."""
+        return f"Teacher({self.surname!r}, {self.age!r}, {self.subject!r}, {self.experience!r})"
+
+
+class University:
+    """Університет зі списком людей."""
+
+    def __init__(self, name):
+        """Створює порожній університет."""
+        self.name = check_text(name, "назва")
+        self.people = []
+
+    def add(self, person):
+        """Додає людину (об'єкт Person або нащадка)."""
+        if not isinstance(person, Person):
+            raise ValueError("Можна додати лише Person")
+        self.people.append(person)
+
+    def students(self):
+        """Повертає список студентів."""
+        return [p for p in self.people if isinstance(p, Student)]
+
+    def teachers(self):
+        """Повертає список викладачів."""
+        return [p for p in self.people if isinstance(p, Teacher)]
+
+    def __len__(self):
+        """Кількість людей."""
+        return len(self.people)
+
+    def __str__(self):
+        """Читабельний список людей."""
+        return "\n".join([f"{self.name}:"] + [p.info() for p in self.people])
+
+    def __repr__(self):
+        """Подання для налагодження."""
+        return f"University({self.name!r}, людей: {len(self)})"
+
+
+# ---------- 14.4 ----------
+class BankAccount:
+    """Банківський рахунок з історією операцій."""
+
+    def __init__(self, owner, balance=0):
+        """Створює рахунок з невід'ємним балансом."""
+        self.owner = check_text(owner, "власник")
+        if check_number(balance, "баланс") < 0:
+            raise ValueError("Баланс не може бути від'ємним")
+        self._balance = round(balance, 2)
+        self._history = [("відкриття", self._balance)]
+
+    @property
+    def balance(self):
+        """Поточний баланс (лише для читання)."""
+        return self._balance
+
+    def deposit(self, amount):
+        """Поповнює рахунок."""
+        amount = check_positive(round(check_number(amount, "сума"), 2), "сума")
+        self._balance = round(self._balance + amount, 2)
+        self._history.append(("поповнення", amount))
+
+    def withdraw(self, amount):
+        """Знімає кошти, не допускаючи від'ємного балансу."""
+        amount = check_positive(round(check_number(amount, "сума"), 2), "сума")
+        if amount > self._balance:
+            raise ValueError("Недостатньо коштів")
+        self._balance = round(self._balance - amount, 2)
+        self._history.append(("зняття", amount))
+
+    def history(self):
+        """Повертає копію списку операцій."""
+        return list(self._history)
+
+    def __str__(self):
+        """Читабельний опис рахунку."""
+        return f"Рахунок {self.owner}: {self.balance:.2f} грн"
+
+    def __repr__(self):
+        """Подання для налагодження."""
+        return f"BankAccount({self.owner!r}, {self.balance!r})"
+
+
+# ---------- 14.5 ----------
+class Vector:
+    """Двовимірний вектор."""
+
+    def __init__(self, x, y):
+        """Створює вектор з числовими координатами."""
+        self.x = check_number(x, "x")
+        self.y = check_number(y, "y")
+
+    def __add__(self, other):
+        """Сума векторів."""
+        if not isinstance(other, Vector):
+            return NotImplemented
+        return Vector(self.x + other.x, self.y + other.y)
+
+    def __sub__(self, other):
+        """Різниця векторів."""
+        if not isinstance(other, Vector):
+            return NotImplemented
+        return Vector(self.x - other.x, self.y - other.y)
+
+    def __mul__(self, other):
+        """Скалярний добуток або множення на число."""
+        if isinstance(other, Vector):
+            return self.x * other.x + self.y * other.y
+        if isinstance(other, (int, float)):
+            return Vector(self.x * other, self.y * other)
+        return NotImplemented
+
+    __rmul__ = __mul__
+
+    def __abs__(self):
+        """Довжина вектора."""
+        return hypot(self.x, self.y)
+
+    def __eq__(self, other):
+        """Рівність координат."""
+        if not isinstance(other, Vector):
+            return NotImplemented
+        return (self.x, self.y) == (other.x, other.y)
+
+    def __neg__(self):
+        """Протилежний вектор."""
+        return Vector(-self.x, -self.y)
+
+    def __str__(self):
+        """Читабельний вигляд."""
+        return f"({self.x}, {self.y})"
+
+    def __repr__(self):
+        """Подання для налагодження."""
+        return f"Vector({self.x!r}, {self.y!r})"
+
+
+# ---------- 14.6 ----------
+class Fraction:
+    """Звичайний нескоротний дріб."""
+
+    def __init__(self, numerator, denominator=1):
+        """Створює та скорочує дріб; знаменник не може бути нулем."""
+        check_int(numerator, "чисельник")
+        if check_int(denominator, "знаменник") == 0:
+            raise ValueError("Знаменник не може дорівнювати нулю")
+        divisor = gcd(numerator, denominator)
+        if denominator < 0:
+            divisor = -divisor
+        self.numerator = numerator // divisor
+        self.denominator = denominator // divisor
+
+    def __add__(self, other):
+        """Сума дробів."""
+        if not isinstance(other, Fraction):
+            return NotImplemented
+        return Fraction(self.numerator * other.denominator + other.numerator * self.denominator,
+                        self.denominator * other.denominator)
+
+    def __mul__(self, other):
+        """Добуток дробів."""
+        if not isinstance(other, Fraction):
+            return NotImplemented
+        return Fraction(self.numerator * other.numerator, self.denominator * other.denominator)
+
+    def __eq__(self, other):
+        """Рівність дробів."""
+        if not isinstance(other, Fraction):
+            return NotImplemented
+        return (self.numerator, self.denominator) == (other.numerator, other.denominator)
+
+    def __lt__(self, other):
+        """Порівняння дробів."""
+        if not isinstance(other, Fraction):
+            return NotImplemented
+        return self.numerator * other.denominator < other.numerator * self.denominator
+
+    def to_float(self):
+        """Перетворює дріб на десяткове число."""
+        return self.numerator / self.denominator
+
+    def __str__(self):
+        """Читабельний вигляд."""
+        return f"{self.numerator}/{self.denominator}"
+
+    def __repr__(self):
+        """Подання для налагодження."""
+        return f"Fraction({self.numerator}, {self.denominator})"
+
+
+# ---------- 14.7 ----------
+class Time:
+    """Час: години, хвилини, секунди."""
+
+    def __init__(self, hours=0, minutes=0, seconds=0):
+        """Створює час з перевіркою меж."""
+        if check_int(hours, "години") < 0:
+            raise ValueError("Години не можуть бути від'ємними")
+        if not 0 <= check_int(minutes, "хвилини") < 60:
+            raise ValueError("Хвилини мають бути від 0 до 59")
+        if not 0 <= check_int(seconds, "секунди") < 60:
+            raise ValueError("Секунди мають бути від 0 до 59")
+        self.hours, self.minutes, self.seconds = hours, minutes, seconds
+
+    def to_seconds(self):
+        """Повертає час у секундах."""
+        return self.hours * 3600 + self.minutes * 60 + self.seconds
+
+    @classmethod
+    def from_seconds(cls, total):
+        """Створює час із кількості секунд."""
+        if check_int(total, "секунди") < 0:
+            raise ValueError("Результат не може бути від'ємним")
+        minutes, seconds = divmod(total, 60)
+        hours, minutes = divmod(minutes, 60)
+        return cls(hours, minutes, seconds)
+
+    def __add__(self, other):
+        """Сума з перенесенням розрядів."""
+        if not isinstance(other, Time):
+            return NotImplemented
+        return Time.from_seconds(self.to_seconds() + other.to_seconds())
+
+    def __sub__(self, other):
+        """Різниця; від'ємний результат заборонено."""
+        if not isinstance(other, Time):
+            return NotImplemented
+        return Time.from_seconds(self.to_seconds() - other.to_seconds())
+
+    def __lt__(self, other):
+        """Порівняння часу."""
+        if not isinstance(other, Time):
+            return NotImplemented
+        return self.to_seconds() < other.to_seconds()
+
+    def __str__(self):
+        """Формат ГГ:ХХ:СС."""
+        return f"{self.hours:02}:{self.minutes:02}:{self.seconds:02}"
+
+    def __repr__(self):
+        """Подання для налагодження."""
+        return f"Time({self.hours}, {self.minutes}, {self.seconds})"
+
+
+# ---------- 14.8 ----------
+class Matrix:
+    """Матриця на основі списку списків."""
+
+    def __init__(self, data):
+        """Створює матрицю з непорожніх рядків однакової довжини."""
+        if not isinstance(data, list) or not data or not all(isinstance(r, list) and r for r in data):
+            raise ValueError("Потрібен непорожній список непорожніх списків")
+        if any(len(row) != len(data[0]) for row in data):
+            raise ValueError("Рядки мають бути однакової довжини")
+        self.data = [[check_number(v, "елемент") for v in row] for row in data]
+        self.rows, self.cols = len(data), len(data[0])
+
+    def __add__(self, other):
+        """Сума матриць однакового розміру."""
+        if not isinstance(other, Matrix):
+            return NotImplemented
+        if (self.rows, self.cols) != (other.rows, other.cols):
+            raise ValueError("Розміри матриць не збігаються")
+        return Matrix([[a + b for a, b in zip(r1, r2)] for r1, r2 in zip(self.data, other.data)])
+
+    def __mul__(self, other):
+        """Множення на число або матрицю."""
+        if isinstance(other, (int, float)):
+            return Matrix([[v * other for v in row] for row in self.data])
+        if not isinstance(other, Matrix):
+            return NotImplemented
+        if self.cols != other.rows:
+            raise ValueError("Кількість стовпців першої має дорівнювати кількості рядків другої")
+        return Matrix([[sum(a * b for a, b in zip(row, col)) for col in zip(*other.data)]
+                       for row in self.data])
+
+    __rmul__ = __mul__
+
+    def transpose(self):
+        """Повертає транспоновану матрицю."""
+        return Matrix([list(col) for col in zip(*self.data)])
+
+    def __getitem__(self, index):
+        """m[i] повертає копію рядка, m[i, j] - елемент."""
+        if isinstance(index, tuple):
+            i, j = index
+            return self.data[i][j]
+        return list(self.data[index])
+
+    def __str__(self):
+        """Матриця у вигляді таблиці."""
+        return "\n".join(" ".join(f"{v:>6}" for v in row) for row in self.data)
+
+    def __repr__(self):
+        """Подання для налагодження."""
+        return f"Matrix({self.data!r})"
+
+
+# ---------- Демонстрація та перевірки ----------
+def raises_value_error(action):
+    """Повертає True, якщо action() викликає ValueError."""
+    try:
+        action()
+    except ValueError:
+        return True
+    return False
+
+
+def main():
+    """Демонструє всі завдання; кожне має 3 перевірки assert."""
+    print("=== 14.1 Rectangle ===")
+    r = Rectangle(3, 4)
+    print(r, "| діагональ:", r.diagonal, "|", repr(r))
+    assert r.area() == 12 and r.perimeter() == 14
+    assert r.diagonal == 5 and not r.is_square()
+    assert raises_value_error(lambda: Rectangle(0, 2))
+
+    print("\n=== 14.2 Circle ===")
+    circles = [Circle(3), Circle(1), Circle(2)]
+    print(sorted(circles))
+    c = Circle(2)
+    c.scale(3)
+    print(c, "| довжина:", round(c.circumference(), 2))
+    assert sorted(circles)[0] == Circle(1)
+    assert c == Circle(6)
+    assert raises_value_error(lambda: Circle(-1))
+
+    print("\n=== 14.3 Student ===")
+    s = Student("Коваленко", "КН-21", [95, 85])
+    s.add_grade(90)
+    print(s, "| найкраща:", s.best(), "|", repr(s))
+    assert len(s) == 3 and s.average() == 90
+    assert s.best() == 95 and s.ects() == "A"
+    assert raises_value_error(lambda: s.add_grade(101))
+
+    print("\n=== 14.4 BankAccount ===")
+    account = BankAccount("Шевчук", 100)
+    account.deposit(50)
+    account.withdraw(30)
+    print(account, "|", repr(account))
+    print(account.history())
+    assert account.balance == 120
+    assert len(account.history()) == 3
+    assert raises_value_error(lambda: account.withdraw(500))
+
+    print("\n=== 14.5 Vector ===")
+    a, b = Vector(3, 4), Vector(1, 2)
+    print(a + b, a - b, a * b, a * 2, abs(a), -a, repr(a))
+    assert a + b == Vector(4, 6) and a - b == Vector(2, 2)
+    assert a * b == 11 and abs(a) == 5 and -a == Vector(-3, -4)
+    assert raises_value_error(lambda: Vector("1", 2))
+
+    print("\n=== 14.6 Fraction ===")
+    half, third = Fraction(2, 4), Fraction(1, 3)
+    print(half, "+", third, "=", half + third, "|", repr(half))
+    assert half + third == Fraction(5, 6) and half * third == Fraction(1, 6)
+    assert third < half and half.to_float() == 0.5
+    assert raises_value_error(lambda: Fraction(1, 0))
+
+    print("\n=== 14.7 Time ===")
+    t1, t2 = Time(1, 45, 50), Time(0, 20, 15)
+    print(t1, "+", t2, "=", t1 + t2, "|", repr(t1))
+    assert (t1 + t2).to_seconds() == Time(2, 6, 5).to_seconds()
+    assert str(t1 - t2) == "01:25:35" and t2 < t1
+    assert raises_value_error(lambda: Time(0, 60, 0))
+
+    print("\n=== 14.8 Matrix ===")
+    m = Matrix([[1, 2], [3, 4]])
+    print(m * m)
+    print(repr(m.transpose()))
+    assert (m + m).data == (m * 2).data and (m * m).data == [[7, 10], [15, 22]]
+    assert m.transpose()[0] == [1, 3] and m[1, 0] == 3
+    assert raises_value_error(lambda: m + Matrix([[1]]))
+
+    print("\n=== 14.9 Shapes ===")
+    shapes = [Rectangle(3, 5), Circle(2), Triangle(3, 4, 5)]
+    ordered = sorted(shapes, key=lambda shape: shape.area())
+    for shape in ordered:
+        print(shape, "|", repr(shape))
+    assert [type(x) for x in ordered] == [Triangle, Circle, Rectangle]
+    assert ordered[0].area() == 6
+    assert raises_value_error(lambda: Triangle(1, 2, 3))
+
+    print("\n=== 14.10 University ===")
+    university = University("Університет")
+    university.add(s)
+    university.add(Teacher("Бондар", 45, "Програмування", 20))
+    university.add(Person("Мельник", 30))
+    print(university)
+    print(repr(university))
+    assert len(university) == 3
+    assert len(university.students()) == 1 and len(university.teachers()) == 1
+    assert isinstance(university.students()[0], Person)
+
+    print("\nУсі перевірки пройдено.")
+
+
+if __name__ == "__main__":
+    main()

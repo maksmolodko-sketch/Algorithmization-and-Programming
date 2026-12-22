@@ -1,0 +1,73 @@
+/* Лабораторна робота №4. Функція printf() */
+#include <stdio.h>
+#include <stdlib.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+#define WIDTH  79   /* ширина екрана (на 1 менше за 80, щоб не було переносу) */
+#define HEIGHT 24   /* висота екрана в рядках */
+
+/* дочитати залишок введеного рядка */
+static void skip_line(void)
+{
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF)
+        ;
+}
+
+int main(void)
+{
+    char symbol;
+    long number;
+    double real;
+    int i;
+
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);   /* українські літери у Windows */
+#endif
+
+    /* Завдання 1: ASCII-код символу */
+    printf("Завдання 1\nВведіть символ (латиниця, цифра або знак): ");
+    if (scanf(" %c", &symbol) != 1)
+        return 1;
+    skip_line();
+    printf("ASCII-код символу '%c' дорівнює %d\n\n", symbol, (unsigned char)symbol);
+
+    /* Завдання 2: повна форма %[flags][width][.precision][l] type */
+    printf("Завдання 2\nВведіть ціле число: ");
+    if (scanf("%ld", &number) != 1) {
+        printf("Помилка: потрібно ввести ціле число.\n");
+        return 1;
+    }
+    skip_line();
+    printf("Введіть дійсне число (з крапкою): ");
+    if (scanf("%lf", &real) != 1) {
+        printf("Помилка: потрібно ввести число.\n");
+        return 1;
+    }
+    skip_line();
+
+    /* прапорці "+" і "-", ширина 12, точність 4, модифікатор l, тип d */
+    printf("Ціле:   |%+-12.4ld|\n", number);
+    /* прапорці "+" і "0", ширина 12, точність 3, модифікатор l, тип f */
+    printf("Дійсне: |%+012.3lf|\n", real);
+
+    printf("\nНатисніть Enter, щоб перейти до завдання 3...");
+    getchar();
+
+    /* Завдання 3: цифри в кутах екрана */
+#ifdef _WIN32
+    system("cls");
+#else
+    printf("\033[2J\033[H");
+#endif
+    printf("%-*s%s\n", WIDTH - 1, "1", "2");
+    for (i = 0; i < HEIGHT - 2; i++)
+        printf("\n");
+    printf("%-*s%s", WIDTH - 1, "3", "4");
+    fflush(stdout);
+
+    getchar();   /* щоб вікно не закрилося одразу */
+    return 0;
+}

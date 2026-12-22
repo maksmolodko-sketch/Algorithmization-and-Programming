@@ -1,0 +1,168 @@
+"""Лабораторна робота №3. Застосування 8-ої та 16-ої систем числення в ЕОМ."""
+from datetime import date
+
+DIGITS = "0123456789ABCDEF"
+
+
+def from_decimal(number, base):
+    """10 -> base: ділення на основу із записом остач."""
+    if number == 0:
+        return "0"
+    result = ""
+    while number > 0:
+        quotient, rest = divmod(number, base)
+        print(f"   {number} : {base} = {quotient}, остача {DIGITS[rest]}")
+        number = quotient
+        result = DIGITS[rest] + result
+    print(f"   Остачі знизу вгору: {result}")
+    return result
+
+
+def to_binary(value, size):
+    """8 або 16 -> 2: кожна цифра окремо (тріада або тетрада)."""
+    groups = [format(DIGITS.index(d), f"0{size}b") for d in value]
+    for digit, group in zip(value, groups):
+        print(f"   {digit} -> {group}")
+    result = "".join(groups).lstrip("0") or "0"
+    print(f"   Разом: {' '.join(groups)} = {result}b")
+    return result
+
+
+def from_binary(bits, size):
+    """2 -> 8 або 16: розбиття на групи з кінця числа."""
+    width = (len(bits) + size - 1) // size * size
+    bits = bits.zfill(width)
+    groups = [bits[i:i + size] for i in range(0, width, size)]
+    result = ""
+    for group in groups:
+        digit = DIGITS[int(group, 2)]
+        print(f"   {group} -> {digit}")
+        result += digit
+    print(f"   Разом: {result}")
+    return result
+
+
+def to_decimal(value, base):
+    """base -> 10: сума цифр, помножених на степені основи."""
+    terms = []
+    total = 0
+    for power, digit in zip(range(len(value) - 1, -1, -1), value):
+        terms.append(f"{DIGITS.index(digit)}*{base}^{power}")
+        total += DIGITS.index(digit) * base ** power
+    print(f"   {' + '.join(terms)} = {total}")
+    return total
+
+
+def add(a, b, base):
+    """Додавання у стовпчик у системі з основою base."""
+    width = max(len(a), len(b))
+    x, y = a.zfill(width), b.zfill(width)
+    carry = 0
+    result = ""
+    for position in range(width - 1, -1, -1):
+        total = DIGITS.index(x[position]) + DIGITS.index(y[position]) + carry
+        note = f" + {carry} (перенос)" if carry else ""
+        carry, digit = divmod(total, base)
+        print(f"   {x[position]} + {y[position]}{note} = {total} (дес.): "
+              f"пишемо {DIGITS[digit]}, переносимо {carry}")
+        result = DIGITS[digit] + result
+    if carry:
+        result = DIGITS[carry] + result
+    line = len(result) + 2
+    print(f"\n   {a:>{line}}\n + {b:>{line - 0}}\n   {'-' * line}\n   {result:>{line}}")
+    return result
+
+
+def difference(day, month, year):
+    """Позитивна різниця чисел ЧЧММ та РРРР."""
+    ddmm = day * 100 + month
+    result = abs(ddmm - year)
+    big, small = max(ddmm, year), min(ddmm, year)
+    print(f"   ЧЧММ = {ddmm:04d}, РРРР = {year}")
+    print(f"   Різниця: {big} - {small} = {result}")
+    return result
+
+
+def read_date(prompt):
+    while True:
+        text = input(f"{prompt} (ДД.ММ.РРРР): ").strip()
+        try:
+            day, month, year = map(int, text.split("."))
+            date(year, month, day)  # перевірка, що така дата існує
+            if year < 1900:
+                raise ValueError
+            return day, month, year
+        except ValueError:
+            print("Помилка. Приклад правильного вводу: 05.09.2007")
+
+
+def read_year(prompt):
+    while True:
+        text = input(f"{prompt} (РРРР): ").strip()
+        if text.isdecimal() and len(text) == 4:
+            return int(text)
+        print("Помилка. Введіть 4 цифри, наприклад 2025")
+
+
+def title(text):
+    print(f"\n{'=' * 60}\n{text}\n{'=' * 60}")
+
+
+def main():
+    print("Лабораторна робота №3")
+    student = read_date("Дата народження студента")
+    entry = read_year("Рік вступу до ЗВО")
+    parent = read_date("Дата народження одного з батьків")
+
+    title("Завдання 1. Різниця (дані п.1): 10 -> 8 -> 2")
+    diff1 = difference(*student)
+    oct1 = from_decimal(diff1, 8)
+    bin1 = to_binary(oct1, 3)
+    print(f"Відповідь: {diff1} = {oct1} (8) = {bin1}b")
+
+    title("Завдання 2. Рік вступу: 10 -> 8")
+    oct2 = from_decimal(entry, 8)
+    print(f"Відповідь: {entry} = {oct2} (8)")
+
+    title("Завдання 3. Сума у 8-ій системі (п.1 + п.2)")
+    sum8 = add(oct1, oct2, 8)
+    print(f"Відповідь: {oct1} + {oct2} = {sum8} (8)")
+    print(f"Перевірка: {diff1} + {entry} = {int(sum8, 8)}")
+
+    title("Завдання 4. Різниця (дані п.3): 10 -> 2 -> 8 -> 10")
+    diff3 = difference(*parent)
+    bin3 = from_decimal(diff3, 2)
+    print("  2 -> 8:")
+    oct3 = from_binary(bin3, 3)
+    print("  8 -> 10:")
+    dec3 = to_decimal(oct3, 8)
+    print(f"Відповідь: {diff3} = {bin3}b = {oct3} (8) = {dec3}")
+
+    title("Завдання 5. Різниця (дані п.1): 10 -> 16 -> 2")
+    diff5 = difference(*student)
+    hex1 = from_decimal(diff5, 16)
+    bin5 = to_binary(hex1, 4)
+    print(f"Відповідь: {diff5} = {hex1}h = {bin5}b")
+
+    title("Завдання 6. Рік вступу: 10 -> 16")
+    hex2 = from_decimal(entry, 16)
+    print(f"Відповідь: {entry} = {hex2}h")
+
+    title("Завдання 7. Сума у 16-ій системі (п.5 + п.6)")
+    sum16 = add(hex1, hex2, 16)
+    print(f"Відповідь: {hex1}h + {hex2}h = {sum16}h")
+    print(f"Перевірка: {diff5} + {entry} = {int(sum16, 16)}")
+
+    title("Завдання 8. Різниця (дані п.3): 10 -> 2 -> 16 -> 10")
+    diff8 = difference(*parent)
+    bin8 = from_decimal(diff8, 2)
+    print("  2 -> 16:")
+    hex8 = from_binary(bin8, 4)
+    print("  16 -> 10:")
+    dec8 = to_decimal(hex8, 16)
+    print(f"Відповідь: {diff8} = {bin8}b = {hex8}h = {dec8}")
+
+
+if __name__ == "__main__":
+    main()
+    input("\nНатисніть Enter, щоб закрити програму...")

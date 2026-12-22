@@ -1,0 +1,271 @@
+"""Practice Tasks for Chapter 1.
+
+Each function's docstring is the report for the task:
+Given, Find, Model, Algorithm. Tests are listed in TASKS below.
+"""
+import math
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def task_1_1(a, b):
+    """Given:  a > 0, b > 0 - sides of a rectangle (real)
+Find:   P - perimeter, S - area
+Model:  P = 2*(a + b);  S = a*b
+Algorithm:
+  1. Input a, b.
+  2. Check that a > 0 and b > 0.
+  3. P <- 2*(a + b)
+  4. S <- a*b
+  5. Output P, S.
+  6. End."""
+    require(a > 0 and b > 0, "sides must be positive")
+    return 2 * (a + b), a * b
+
+
+def task_1_2(r):
+    """Given:  r > 0 - radius (real)
+Find:   C - circumference, S - area of the disk
+Model:  C = 2*pi*r;  S = pi*r^2
+Algorithm:
+  1. Input r.
+  2. Check that r > 0.
+  3. C <- 2*pi*r
+  4. S <- pi*r*r
+  5. Output C, S.
+  6. End."""
+    require(r > 0, "radius must be positive")
+    return 2 * math.pi * r, math.pi * r * r
+
+
+def task_1_3(a, b, c):
+    """Given:  a, b, c > 0 - dimensions of a cuboid (real)
+Find:   V - volume, S - total surface area
+Model:  V = a*b*c;  S = 2*(a*b + b*c + a*c)
+Algorithm:
+  1. Input a, b, c.
+  2. Check that a, b, c > 0.
+  3. V <- a*b*c
+  4. S <- 2*(a*b + b*c + a*c)
+  5. Output V, S.
+  6. End."""
+    require(a > 0 and b > 0 and c > 0, "dimensions must be positive")
+    return a * b * c, 2 * (a * b + b * c + a * c)
+
+
+def task_1_4(x, y, z):
+    """Given:  x, y, z - real numbers
+Find:   m - arithmetic mean
+Model:  m = (x + y + z) / 3
+Algorithm:
+  1. Input x, y, z.
+  2. s <- x + y + z
+  3. m <- s / 3
+  4. Output m.
+  5. End."""
+    return ((x + y + z) / 3,)
+
+
+def task_1_5(c):
+    """Given:  C >= -273.15 - temperature in degrees Celsius (real)
+Find:   F - temperature in degrees Fahrenheit
+Model:  F = C*9/5 + 32
+Algorithm:
+  1. Input C.
+  2. Check that C >= -273.15.
+  3. F <- C*9/5 + 32
+  4. Output F.
+  5. End."""
+    require(c >= -273.15, "temperature is below absolute zero")
+    return (c * 9 / 5 + 32,)
+
+
+def task_1_6(x1, y1, x2, y2):
+    """Given:  x1, y1, x2, y2 - coordinates of two points (real)
+Find:   d - distance between the points
+Model:  d = sqrt((x2 - x1)^2 + (y2 - y1)^2)
+Algorithm:
+  1. Input x1, y1, x2, y2.
+  2. dx <- x2 - x1
+  3. dy <- y2 - y1
+  4. d <- sqrt(dx*dx + dy*dy)
+  5. Output d.
+  6. End."""
+    return (math.hypot(x2 - x1, y2 - y1),)
+
+
+def task_1_7(v, t, q):
+    """Given:  v >= 0 - speed, km/h; t >= 0 - time, h;
+        q >= 0 - fuel consumption, L per 100 km
+Find:   s - distance, km; f - fuel used, L
+Model:  s = v*t;  f = s*q/100
+Algorithm:
+  1. Input v, t, q.
+  2. Check that v, t, q >= 0.
+  3. s <- v*t
+  4. f <- s*q/100
+  5. Output s, f.
+  6. End."""
+    require(v >= 0 and t >= 0 and q >= 0, "values must not be negative")
+    s = v * t
+    return s, s * q / 100
+
+
+def task_1_8(initial, rate):
+    """Given:  A0 >= 0 - initial amount; p >= 0 - annual rate, %
+Find:   A - amount after one year
+Model:  A = A0*(1 + p/100)
+Algorithm:
+  1. Input A0, p.
+  2. Check that A0 >= 0 and p >= 0.
+  3. I <- A0*p/100
+  4. A <- A0 + I
+  5. Output A.
+  6. End."""
+    require(initial >= 0 and rate >= 0, "values must not be negative")
+    return (initial + initial * rate / 100,)
+
+
+def task_1_9(a, b, c):
+    """Given:  a, b, c > 0 - sides of a triangle (real), where
+        a + b > c, a + c > b, b + c > a
+Find:   S - area
+Model:  p = (a + b + c)/2;  S = sqrt(p*(p - a)*(p - b)*(p - c))
+Algorithm:
+  1. Input a, b, c.
+  2. Check that all sides are positive.
+  3. Check the triangle inequality.
+  4. p <- (a + b + c)/2
+  5. S <- sqrt(p*(p - a)*(p - b)*(p - c))
+  6. Output S.
+  7. End."""
+    require(a > 0 and b > 0 and c > 0, "sides must be positive")
+    require(a + b > c and a + c > b and b + c > a, "no such triangle exists")
+    p = (a + b + c) / 2
+    # max() protects very thin triangles from rounding errors
+    return (math.sqrt(max(0.0, p * (p - a) * (p - b) * (p - c))),)
+
+
+def task_1_10(price, n, d):
+    """Given:  price >= 0 - unit price; n >= 0 - quantity (integer);
+        0 <= d <= 100 - discount, %
+Find:   C - cost of the purchase
+Model:  C = price*n*(1 - d/100)
+Algorithm:
+  1. Input price, n, d.
+  2. Check the constraints.
+  3. T <- price*n
+  4. C <- T - T*d/100
+  5. Output C.
+  6. End."""
+    require(price >= 0, "price must not be negative")
+    require(n >= 0 and n == int(n), "quantity must be a non-negative integer")
+    require(0 <= d <= 100, "discount must be from 0 to 100")
+    total = price * n
+    return (total - total * d / 100,)
+
+
+# number: (title, function, input names, output names, tests)
+# A test is (inputs, expected outputs); None means "input must be rejected".
+TASKS = {
+    "1": ("Rectangle", task_1_1, ["a", "b"], ["P", "S"], [
+        ((3, 4), (14, 12)), ((1, 1), (4, 1)), ((0.5, 100), (201, 50)),
+        ((0, 5), None)]),
+    "2": ("Circle and disk", task_1_2, ["r"], ["C", "S"], [
+        ((1,), (6.283185, 3.141593)), ((10,), (62.831853, 314.159265)),
+        ((0.5,), (3.141593, 0.785398)), ((0,), None)]),
+    "3": ("Cuboid", task_1_3, ["a", "b", "c"], ["V", "S"], [
+        ((2, 3, 4), (24, 52)), ((1, 1, 1), (1, 6)),
+        ((0.5, 2, 10), (10, 52)), ((1, -1, 1), None)]),
+    "4": ("Arithmetic mean", task_1_4, ["x", "y", "z"], ["mean"], [
+        ((1, 2, 3), (2,)), ((-5, 0, 5), (0,)), ((2.5, 2.5, 2.5), (2.5,))]),
+    "5": ("Celsius to Fahrenheit", task_1_5, ["C"], ["F"], [
+        ((0,), (32,)), ((100,), (212,)), ((-40,), (-40,)),
+        ((-273.15,), (-459.67,)), ((-300,), None)]),
+    "6": ("Distance between points", task_1_6,
+          ["x1", "y1", "x2", "y2"], ["d"], [
+        ((0, 0, 3, 4), (5,)), ((-1, -1, 2, 3), (5,)), ((7, 7, 7, 7), (0,))]),
+    "7": ("Distance and fuel", task_1_7,
+          ["v (km/h)", "t (h)", "q (L/100 km)"], ["s (km)", "fuel (L)"], [
+        ((90, 2, 8), (180, 14.4)), ((60, 0.5, 10), (30, 3)),
+        ((80, 0, 7), (0, 0)), ((-10, 1, 7), None)]),
+    "8": ("Deposit", task_1_8, ["initial amount", "rate (%)"], ["amount"], [
+        ((1000, 10), (1100,)), ((2500, 4.5), (2612.5,)), ((500, 0), (500,))]),
+    "9": ("Triangle area (Heron)", task_1_9, ["a", "b", "c"], ["S"], [
+        ((3, 4, 5), (6,)), ((5, 5, 6), (12,)), ((2, 2, 2), (1.732051,)),
+        ((1, 2, 3), None)]),
+    "10": ("Purchase cost", task_1_10,
+           ["unit price", "quantity", "discount (%)"], ["cost"], [
+        ((50, 4, 10), (180,)), ((19.99, 3, 0), (59.97,)),
+        ((100, 1, 100), (0,)), ((10, 2.5, 0), None)]),
+}
+
+
+def read_number(name):
+    while True:
+        text = input(f"  {name} = ").strip().replace(",", ".")
+        try:
+            value = float(text)
+            if math.isfinite(value):
+                return value
+        except ValueError:
+            pass
+        print("  Please enter a number.")
+
+
+def run_task(key):
+    title, func, inputs, outputs, _ = TASKS[key]
+    print(f"\nTask 1.{key}. {title}\n{func.__doc__}\n")
+    values = [read_number(name) for name in inputs]
+    try:
+        results = func(*values)
+    except ValueError as error:
+        print("Error:", error)
+        return
+    for name, result in zip(outputs, results):
+        print(f"  {name} = {result:.10g}")
+
+
+def run_tests():
+    passed = total = 0
+    for key, (title, func, _, _, tests) in TASKS.items():
+        print(f"\nTask 1.{key}. {title}")
+        for values, expected in tests:
+            try:
+                actual = func(*values)
+            except ValueError:
+                actual = None
+            if expected is None or actual is None:
+                ok = expected is actual
+            else:
+                ok = all(math.isclose(x, y, abs_tol=1e-6)
+                         for x, y in zip(actual, expected))
+            total += 1
+            passed += ok
+            shown = "error" if expected is None else expected
+            print(f"  {values} -> {shown}: {'OK' if ok else 'FAIL'}")
+    print(f"\nPassed {passed} of {total} tests.")
+
+
+def main():
+    while True:
+        print("\n=== Chapter 1 ===")
+        for key, task in TASKS.items():
+            print(f"{key:>2}. {task[0]}")
+        print(" t. Run all tests\n 0. Exit")
+        choice = input("Your choice: ").strip().lower()
+        if choice == "0":
+            break
+        if choice == "t":
+            run_tests()
+        elif choice in TASKS:
+            run_task(choice)
+        else:
+            print("Unknown option.")
+
+
+if __name__ == "__main__":
+    main()

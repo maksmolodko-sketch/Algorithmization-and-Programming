@@ -1,0 +1,260 @@
+# Практичні завдання, розділ 5: розгалуження та логічні оператори
+
+
+def task1(a, b, c):
+    """Найбільше з трьох чисел."""
+    if a >= b and a >= c:
+        largest = a
+    elif b >= c:
+        largest = b
+    else:
+        largest = c
+    return f"{largest:g}"
+
+
+def task2(n):
+    """Знак числа."""
+    if n > 0:
+        return "додатне"
+    elif n < 0:
+        return "від'ємне"
+    else:
+        return "нуль"
+
+
+def task3(year):
+    """Високосний рік."""
+    if year <= 0:
+        return "помилка"
+    elif (year % 4 == 0 and year % 100 != 0) or year % 400 == 0:
+        return "так"
+    else:
+        return "ні"
+
+
+def task4(x, y):
+    """Чверть координатної площини."""
+    if x == 0 and y == 0:
+        return "початок координат"
+    elif x == 0:
+        return "на осі OY"
+    elif y == 0:
+        return "на осі OX"
+    elif x > 0 and y > 0:
+        return "I"
+    elif x < 0 and y > 0:
+        return "II"
+    elif x < 0 and y < 0:
+        return "III"
+    else:
+        return "IV"
+
+
+def task5(a, b, c):
+    """Трикутник та його тип."""
+    if a <= 0 or b <= 0 or c <= 0 or a + b <= c or a + c <= b or b + c <= a:
+        return "не трикутник"
+    elif a == b and b == c:
+        return "рівносторонній"
+    elif a == b or b == c or a == c:
+        return "рівнобедрений"
+    else:
+        return "різносторонній"
+
+
+def task6(score):
+    """Оцінка ECTS."""
+    if score < 0 or score > 100:
+        return "помилка"
+    elif score >= 90:
+        return "A"
+    elif score >= 82:
+        return "B"
+    elif score >= 74:
+        return "C"
+    elif score >= 64:
+        return "D"
+    elif score >= 60:
+        return "E"
+    elif score >= 35:
+        return "FX"
+    else:
+        return "F"
+
+
+def task7(month):
+    """Пора року за номером місяця."""
+    if month < 1 or month > 12:
+        return "помилка"
+    elif month == 12 or month <= 2:
+        return "зима"
+    elif month <= 5:
+        return "весна"
+    elif month <= 8:
+        return "літо"
+    else:
+        return "осінь"
+
+
+def task8(a, b, c):
+    """Рівняння ax^2 + bx + c = 0."""
+    if a == 0:
+        if b != 0:
+            x = -c / b + 0  # + 0 прибирає "-0"
+            return f"лінійне: x={x:g}"
+        elif c == 0:
+            return "x — будь-яке число"
+        else:
+            return "коренів немає"
+
+    d = b ** 2 - 4 * a * c
+    if d > 0:
+        x1 = (-b + d ** 0.5) / (2 * a) + 0
+        x2 = (-b - d ** 0.5) / (2 * a) + 0
+        return f"x1={x1:g}, x2={x2:g}"
+    elif d == 0:
+        x = -b / (2 * a) + 0
+        return f"x={x:g}"
+    else:
+        return "коренів немає"
+
+
+def task9(weight, ticket):
+    """Доплата за багаж."""
+    if weight < 0:
+        return "помилка"
+    elif ticket == "econom":
+        limit = 20
+    elif ticket == "business":
+        limit = 30
+    else:
+        return "помилка"
+
+    if weight > limit:
+        return f"{(weight - limit) * 15:g}"
+    else:
+        return "0"
+
+
+def task10(age, sex):
+    """Право на пільговий проїзд."""
+    if age < 0 or (sex != "m" and sex != "f"):
+        return "помилка"
+    elif age < 18 or (sex == "f" and age >= 60) or (sex == "m" and age >= 65):
+        return "так"
+    else:
+        return "ні"
+
+
+def check(name, result, expected):
+    """Порівнює результат з очікуваним."""
+    if result == expected:
+        status = "OK"
+    else:
+        status = f"ПОМИЛКА, очікувалось: {expected}"
+    print(f"{name} → {result}  [{status}]")
+
+
+def run_tests():
+    check("5.1 (5 9 2)", task1(5, 9, 2), "9")
+    check("5.1 (7 7 7)", task1(7, 7, 7), "7")
+    check("5.1 (-1 -5 -3)", task1(-1, -5, -3), "-1")
+    check("5.1 (0 -2 4)", task1(0, -2, 4), "4")
+
+    check("5.2 (-7)", task2(-7), "від'ємне")
+    check("5.2 (0)", task2(0), "нуль")
+    check("5.2 (12)", task2(12), "додатне")
+    check("5.2 (-1)", task2(-1), "від'ємне")
+
+    check("5.3 (2024)", task3(2024), "так")
+    check("5.3 (1900)", task3(1900), "ні")
+    check("5.3 (2000)", task3(2000), "так")
+    check("5.3 (2023)", task3(2023), "ні")
+
+    check("5.4 (3 4)", task4(3, 4), "I")
+    check("5.4 (-2 5)", task4(-2, 5), "II")
+    check("5.4 (-1 -1)", task4(-1, -1), "III")
+    check("5.4 (1 -1)", task4(1, -1), "IV")
+    check("5.4 (0 7)", task4(0, 7), "на осі OY")
+    check("5.4 (5 0)", task4(5, 0), "на осі OX")
+    check("5.4 (0 0)", task4(0, 0), "початок координат")
+
+    check("5.5 (3 4 5)", task5(3, 4, 5), "різносторонній")
+    check("5.5 (2 2 2)", task5(2, 2, 2), "рівносторонній")
+    check("5.5 (1 2 10)", task5(1, 2, 10), "не трикутник")
+    check("5.5 (5 5 8)", task5(5, 5, 8), "рівнобедрений")
+    check("5.5 (1 2 3)", task5(1, 2, 3), "не трикутник")
+    check("5.5 (0 4 4)", task5(0, 4, 4), "не трикутник")
+
+    check("5.6 (95)", task6(95), "A")
+    check("5.6 (60)", task6(60), "E")
+    check("5.6 (40)", task6(40), "FX")
+    check("5.6 (12)", task6(12), "F")
+    check("5.6 (90)", task6(90), "A")
+    check("5.6 (0)", task6(0), "F")
+    check("5.6 (101)", task6(101), "помилка")
+
+    check("5.7 (1)", task7(1), "зима")
+    check("5.7 (4)", task7(4), "весна")
+    check("5.7 (12)", task7(12), "зима")
+    check("5.7 (13)", task7(13), "помилка")
+    check("5.7 (0)", task7(0), "помилка")
+
+    check("5.8 (1 -3 2)", task8(1, -3, 2), "x1=2, x2=1")
+    check("5.8 (1 2 1)", task8(1, 2, 1), "x=-1")
+    check("5.8 (1 0 1)", task8(1, 0, 1), "коренів немає")
+    check("5.8 (0 2 4)", task8(0, 2, 4), "лінійне: x=-2")
+    check("5.8 (0 0 0)", task8(0, 0, 0), "x — будь-яке число")
+    check("5.8 (0 0 5)", task8(0, 0, 5), "коренів немає")
+
+    check("5.9 (18 econom)", task9(18, "econom"), "0")
+    check("5.9 (25 econom)", task9(25, "econom"), "75")
+    check("5.9 (35 business)", task9(35, "business"), "75")
+    check("5.9 (30 business)", task9(30, "business"), "0")
+    check("5.9 (0 econom)", task9(0, "econom"), "0")
+
+    check("5.10 (12 m)", task10(12, "m"), "так")
+    check("5.10 (30 f)", task10(30, "f"), "ні")
+    check("5.10 (62 f)", task10(62, "f"), "так")
+    check("5.10 (62 m)", task10(62, "m"), "ні")
+    check("5.10 (18 m)", task10(18, "m"), "ні")
+    check("5.10 (60 f)", task10(60, "f"), "так")
+    check("5.10 (65 m)", task10(65, "m"), "так")
+
+
+def main():
+    choice = input("Номер задачі (1-10) або 0 для тестів: ").strip()
+
+    if choice == "0":
+        run_tests()
+    elif choice == "1":
+        a, b, c = map(float, input("Три числа: ").split())
+        print(task1(a, b, c))
+    elif choice == "2":
+        print(task2(int(input("Ціле число: "))))
+    elif choice == "3":
+        print(task3(int(input("Рік: "))))
+    elif choice == "4":
+        x, y = map(float, input("x y: ").split())
+        print(task4(x, y))
+    elif choice == "5":
+        a, b, c = map(float, input("Три сторони: ").split())
+        print(task5(a, b, c))
+    elif choice == "6":
+        print(task6(float(input("Бал: "))))
+    elif choice == "7":
+        print(task7(int(input("Номер місяця: "))))
+    elif choice == "8":
+        a, b, c = map(float, input("a b c: ").split())
+        print(task8(a, b, c))
+    elif choice == "9":
+        weight, ticket = input("Вага та клас (econom/business): ").split()
+        print(task9(float(weight), ticket))
+    elif choice == "10":
+        age, sex = input("Вік та стать (m/f): ").split()
+        print(task10(int(age), sex))
+    else:
+        print("Помилка: немає такої задачі")
+
+
+main()

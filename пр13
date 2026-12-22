@@ -1,0 +1,248 @@
+"""Практичні завдання до розділу 13: робота з файлами та обробка помилок."""
+
+import csv
+import json
+from datetime import datetime
+from pathlib import Path
+
+DEMO = Path(__file__).resolve().parent / "demo"
+
+
+# ---------- Підготовка тестових файлів ----------
+def prepare_demo():
+    DEMO.mkdir(exist_ok=True)
+    files = {
+        "numbers.txt": "10 -3 7 0 25 -8 14\n",
+        "text.txt": "Перший рядок тексту\nДругий рядок\nТретій і останній рядок\n",
+        "students.csv": "surname,score\nШевченко,92\nФранко,85\nКосач,97\nКоцюбинський,78\n",
+        "broken.txt": "10 abc 7 3.5 25 -- 14\n",
+    }
+    for name, content in files.items():
+        with open(DEMO / name, "w", encoding="utf-8") as f:
+            f.write(content)
+
+
+# ---------- 13.1 ----------
+def number_stats(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            numbers = [int(token) for token in f.read().split()]
+        return {
+            "sum": sum(numbers),
+            "count": len(numbers),
+            "max": max(numbers),  # порожній файл дасть ValueError
+            "min": min(numbers),
+        }
+    except FileNotFoundError:
+        return f"Файл не знайдено: {path}"
+    except ValueError as error:
+        return f"Некоректні дані у файлі: {error}"
+
+
+# ---------- 13.2 ----------
+def word_count(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            text = f.read()
+        return {
+            "lines": len(text.splitlines()),
+            "words": len(text.split()),
+            "chars": len(text),  # разом із символами переносу рядка
+        }
+    except FileNotFoundError:
+        return f"Файл не знайдено: {path}"
+    except ValueError as error:
+        return f"Не вдалося прочитати текст: {error}"
+
+
+# ---------- 13.3 ----------
+def powers_table(path, n):
+    try:
+        n = int(n)
+        if n < 1:
+            raise ValueError("n має бути не менше 1")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(f"{'n':>5}{'n^2':>10}{'n^3':>12}\n")
+            for i in range(1, n + 1):
+                f.write(f"{i:>5}{i ** 2:>10}{i ** 3:>12}\n")
+        with open(path, "r", encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        return f"Неможливо створити файл (немає такої папки): {path}"
+    except ValueError as error:
+        return f"Некоректне значення n: {error}"
+
+
+# ---------- 13.4 ----------
+def read_log(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        return ""  # журналу ще немає
+    except ValueError as error:
+        return f"Не вдалося прочитати журнал: {error}"
+
+
+def append_log(path, message):
+    try:
+        with open(path, "a", encoding="utf-8") as f:
+            stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            f.write(f"[{stamp}] {message}\n")
+        return read_log(path)
+    except FileNotFoundError:
+        return f"Неможливо відкрити журнал: {path}"
+    except ValueError as error:
+        return f"Не вдалося записати в журнал: {error}"
+
+
+# ---------- 13.5 ----------
+def sort_numbers(source, target):
+    try:
+        with open(source, "r", encoding="utf-8") as f:
+            numbers = sorted(int(token) for token in f.read().split())
+        with open(target, "x", encoding="utf-8") as f:
+            f.write(" ".join(map(str, numbers)) + "\n")
+        return f"Записано у {Path(target).name}: {numbers}"
+    except FileNotFoundError as error:
+        return f"Файл або папку не знайдено: {error.filename}"
+    except ValueError as error:
+        return f"Некоректні дані у файлі: {error}"
+    except FileExistsError:
+        return f"Увага: {Path(target).name} вже існує, файл не перезаписано."
+
+
+# ---------- 13.6 ----------
+def read_int(prompt, input_func=input):
+    message = prompt
+    while True:
+        try:
+            return int(input_func(message))
+        except ValueError:
+            message = f"Це не ціле число. {prompt}"
+
+
+# ---------- 13.7 ----------
+def read_students(path):
+    """Повертає (словник, середній бал, список помилок)."""
+    students, errors = {}, []
+    try:
+        with open(path, "r", encoding="utf-8", newline="") as f:
+            for line_no, row in enumerate(csv.DictReader(f), start=2):
+                surname = row.get("surname")
+                score = row.get("score")
+                if not surname or score is None:
+                    errors.append(f"Рядок {line_no}: неповний запис")
+                    continue
+                try:
+                    students[surname] = float(score)
+                except ValueError:
+                    errors.append(f"Рядок {line_no}: бал '{score}' не є числом")
+    except FileNotFoundError:
+        errors.append(f"Файл не знайдено: {path}")
+    except ValueError as error:
+        errors.append(f"Не вдалося прочитати файл: {error}")
+
+    average = sum(students.values()) / len(students) if students else None
+    return students, average, errors
+
+
+# ---------- 13.8 ----------
+def json_roundtrip(path, data):
+    """Зберігає словник у JSON, читає назад і порівнює."""
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        with open(path, "r", encoding="utf-8") as f:
+            loaded = json.load(f)
+        return loaded == data
+    except FileNotFoundError:
+        return f"Неможливо відкрити файл: {path}"
+    except ValueError as error:  # сюди потрапляє і JSONDecodeError
+        return f"Помилка JSON: {error}"
+
+
+# ---------- 13.9 ----------
+class InvalidGradeError(Exception):
+    """Оцінка поза межами 0..100."""
+
+
+def safe_divide(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return None
+    except TypeError:
+        return None
+
+
+def check_grade(grade):
+    if not 0 <= grade <= 100:
+        raise InvalidGradeError(f"Оцінка {grade} поза межами 0..100")
+    return grade
+
+
+# ---------- 13.10 ----------
+def sum_valid(path):
+    """Повертає (суму коректних чисел, позиції помилкових токенів з 1)."""
+    total, bad_positions = 0, []
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            tokens = f.read().split()
+    except FileNotFoundError:
+        return f"Файл не знайдено: {path}"
+    except ValueError as error:
+        return f"Не вдалося прочитати файл: {error}"
+
+    for position, token in enumerate(tokens, start=1):
+        try:
+            total += int(token)
+        except ValueError:
+            bad_positions.append(position)
+    return total, bad_positions
+
+
+# ---------- Демонстрація ----------
+def main():
+    prepare_demo()
+
+    print("13.1:", number_stats(DEMO / "numbers.txt"))
+    print("13.1 (немає файлу):", number_stats(DEMO / "missing.txt"))
+
+    print("\n13.2:", word_count(DEMO / "text.txt"))
+
+    print("\n13.3:")
+    print(powers_table(DEMO / "table.txt", 5))
+
+    log = DEMO / "log.txt"
+    before = append_log(log, "Перший запис")
+    after = append_log(log, "Другий запис")
+    print("13.4:")
+    print(after, end="")
+    print("Попередній вміст збережено:", after.startswith(before))
+
+    print("\n13.5:", sort_numbers(DEMO / "numbers.txt", DEMO / "sorted.txt"))
+    print("13.5 (повторно):", sort_numbers(DEMO / "numbers.txt", DEMO / "sorted.txt"))
+
+    fake_inputs = iter(["abc", "3.5", "", "42"])
+    print("\n13.6:", read_int("Введіть ціле число: ", lambda _: next(fake_inputs)))
+
+    students, average, errors = read_students(DEMO / "students.csv")
+    print("\n13.7:", students)
+    print("Середній бал:", average)
+    print("Помилки:", errors)
+
+    print("\n13.8: дані збігаються:", json_roundtrip(DEMO / "students.json", students))
+
+    print("\n13.9:", safe_divide(10, 4), safe_divide(1, 0), safe_divide("a", 2))
+    for grade in (95, 120):
+        try:
+            print("Оцінка прийнята:", check_grade(grade))
+        except InvalidGradeError as error:
+            print("InvalidGradeError:", error)
+
+    print("\n13.10:", sum_valid(DEMO / "broken.txt"))
+
+
+if __name__ == "__main__":
+    main()

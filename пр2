@@ -1,0 +1,147 @@
+"""Розділ 2: задачі 2.1-2.10 з меню та трасуванням."""
+
+
+def read_int(prompt, minimum=None):
+    while True:
+        try:
+            x = int(input(prompt))
+            if minimum is None or x >= minimum:
+                return x
+            print(f"Число має бути не менше {minimum}.")
+        except ValueError:
+            print("Введіть ціле число.")
+
+
+def task1():
+    """Максимум із трьох чисел"""
+    a, b, c = (read_int(f"{name} = ") for name in "abc")
+    m = a
+    print(f"max = {m}")
+    if b > m:
+        m = b
+    print(f"після перевірки b: max = {m}")
+    if c > m:
+        m = c
+    print(f"після перевірки c: max = {m}")
+    print("Результат:", m)
+
+
+def task2():
+    """Додатне, від'ємне чи нуль"""
+    x = read_int("x = ")
+    if x > 0:
+        print("Додатне")
+    elif x < 0:
+        print("Від'ємне")
+    else:
+        print("Нуль")
+
+
+def task3():
+    """Факторіал n!"""
+    n = read_int("n = ", 0)
+    f, i = 1, 1
+    while i <= n:
+        f *= i
+        print(f"i = {i}, f = {f}")
+        i += 1
+    print("Результат:", f)
+
+
+def task4():
+    """Сума цифр"""
+    n = read_int("n = ", 1)
+    s = 0
+    while n > 0:
+        s += n % 10
+        n //= 10
+        print(f"n = {n}, s = {s}")
+    print("Результат:", s)
+
+
+def task5():
+    """Кількість цифр"""
+    n = read_int("n = ", 1)
+    k = 0
+    while n > 0:
+        k += 1
+        n //= 10
+        print(f"n = {n}, k = {k}")
+    print("Результат:", k)
+
+
+def task6():
+    """Степінь a^n без оператора **"""
+    a = read_int("a = ")
+    n = read_int("n = ", 0)
+    p = 1
+    for i in range(1, n + 1):
+        p *= a
+        print(f"i = {i}, p = {p}")
+    print("Результат:", p)
+
+
+def task7():
+    """НСД (Евклід, віднімання)"""
+    a = read_int("a = ", 1)
+    b = read_int("b = ", 1)
+    while a != b:
+        if a > b:
+            a -= b
+        else:
+            b -= a
+        print(f"a = {a}, b = {b}")
+    print("Результат:", a)
+
+
+def task8():
+    """Усі дільники n"""
+    n = read_int("n = ", 1)
+    for d in range(1, n + 1):
+        if n % d == 0:
+            print(d, end=" ")
+    print()
+
+
+def task9():
+    """Перевірка на простоту"""
+    n = read_int("n = ", 1)
+    prime = n > 1
+    d = 2
+    while prime and d * d <= n:
+        print(f"d = {d}, n mod d = {n % d}")
+        if n % d == 0:
+            prime = False
+        d += 1
+    print("Просте" if prime else "Не є простим")
+
+
+def task10():
+    """Сума ряду 1 + 1/2 + ... + 1/n"""
+    n = read_int("n = ", 1)
+    s = 0.0
+    for i in range(1, n + 1):
+        s += 1 / i
+        print(f"i = {i}, s = {s:.4f}")
+    print(f"Результат: {s:.4f}")
+
+
+def main():
+    tasks = [task1, task2, task3, task4, task5,
+             task6, task7, task8, task9, task10]
+    while True:
+        print()
+        for number, task in enumerate(tasks, 1):
+            print(f"{number:2}. {task.__doc__}")
+        print(" 0. Вихід")
+        choice = read_int("Виберіть задачу: ", 0)
+        if choice == 0:
+            break
+        if choice <= len(tasks):
+            tasks[choice - 1]()
+        else:
+            print("Такої задачі немає.")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,61 @@
+/* Лабораторна робота №7. Оператори й операції */
+#include <stdio.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+int main(void)
+{
+    int a, b, c;
+
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);   /* щоб коректно виводились українські літери */
+#endif
+
+    printf("Введіть два цілих числа a і b: ");
+    if (scanf("%d %d", &a, &b) != 2) {
+        printf("Помилка введення\n");
+        return 1;
+    }
+
+    printf("\n--- Арифметичні операції ---\n");
+    c = a + b;  printf("a + b = %d\n", c);
+    c = a - b;  printf("a - b = %d\n", c);
+    c = a * b;  printf("a * b = %d\n", c);
+    if (b != 0) {
+        c = a / b;  printf("a / b = %d (цілочисельне ділення)\n", c);
+        c = a % b;  printf("a %% b = %d (залишок)\n", c);
+        printf("a / b = %.2f (дійсне ділення)\n", (double)a / b);
+    } else {
+        printf("Ділити на нуль не можна\n");
+    }
+
+    printf("\n--- Операції присвоювання ---\n");
+    c = a;   printf("c = a     -> c = %d\n", c);
+    c += b;  printf("c += b    -> c = %d\n", c);
+    c -= b;  printf("c -= b    -> c = %d\n", c);
+    c *= b;  printf("c *= b    -> c = %d\n", c);
+    if (b != 0) {
+        c /= b;  printf("c /= b    -> c = %d\n", c);
+    }
+
+    printf("\n--- Інкремент і декремент ---\n");
+    c = a;
+    printf("c = %d\n", c);
+    printf("++c = %d\n", ++c);
+    printf("c++ = %d, ", c++);
+    printf("після цього c = %d\n", c);
+    printf("--c = %d\n", --c);
+    printf("c-- = %d, ", c--);
+    printf("після цього c = %d\n", c);
+
+    printf("\n--- Операція sizeof (у байтах) ---\n");
+    printf("char:   %zu\n", sizeof(char));
+    printf("int:    %zu\n", sizeof(int));
+    printf("float:  %zu\n", sizeof(float));
+    printf("double: %zu\n", sizeof(double));
+    printf("змінна a: %zu\n", sizeof a);
+    printf("константа 3.14: %zu\n", sizeof 3.14);
+
+    return 0;
+}

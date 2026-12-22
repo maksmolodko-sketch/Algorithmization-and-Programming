@@ -1,0 +1,161 @@
+def read_matrix():
+    """Перший рядок: кількість рядків і стовпців, далі сама матриця."""
+    m, n = map(int, input().split())
+    a = []
+    for _ in range(m):
+        row = list(map(int, input().split()))
+        if len(row) != n:
+            raise ValueError(f"у кожному рядку має бути {n} чисел")
+        a.append(row)
+    return a
+
+
+def print_matrix(a):
+    for row in a:
+        print("".join(f"{x:4d}" for x in row))
+
+
+def is_square(a):
+    return len(a) == len(a[0])
+
+
+# 9.1
+def task1(a):
+    cells = [(i, j) for i in range(len(a)) for j in range(len(a[0]))]
+    i1, j1 = max(cells, key=lambda c: a[c[0]][c[1]])
+    i2, j2 = min(cells, key=lambda c: a[c[0]][c[1]])
+    total = sum(map(sum, a))
+    print(f"max={a[i1][j1]} ({i1},{j1}), min={a[i2][j2]} ({i2},{j2}), sum={total}")
+
+
+# 9.2
+def task2(a):
+    print("rows:", *(sum(row) for row in a))
+    print("columns:", *(sum(col) for col in zip(*a)))
+
+
+# 9.3
+def task3(a):
+    print_matrix(zip(*a))
+
+
+# 9.4
+def task4(a):
+    if not is_square(a):
+        print("Помилка: матриця має бути квадратною")
+        return
+    n = len(a)
+    main = sum(a[i][i] for i in range(n))
+    secondary = sum(a[i][n - 1 - i] for i in range(n))
+    print(f"main = {main}, secondary = {secondary}")
+
+
+# 9.5
+def task5(a):
+    if not is_square(a):
+        print("Помилка: матриця має бути квадратною")
+        return
+    n = len(a)
+    above = sum(a[i][j] for i in range(n) for j in range(i + 1, n))
+    below = sum(a[i][j] for i in range(n) for j in range(i))
+    print(f"above = {above}, below = {below}")
+
+
+# 9.6
+def task6(a):
+    values = [x for row in a for x in row]
+    positive = sum(x > 0 for x in values)
+    negative = sum(x < 0 for x in values)
+    zeros = values.count(0)
+    print(f"positive {positive}, negative {negative}, zeros {zeros}")
+
+
+# 9.7
+def task7(a):
+    r1, r2 = map(int, input("Які рядки поміняти (з 0): ").split())
+    c1, c2 = map(int, input("Які стовпці поміняти (з 0): ").split())
+    if not all(0 <= r < len(a) for r in (r1, r2)) or \
+       not all(0 <= c < len(a[0]) for c in (c1, c2)):
+        print("Помилка: такого індексу немає")
+        return
+    b = [row[:] for row in a]
+    b[r1], b[r2] = b[r2], b[r1]
+    for row in b:
+        row[c1], row[c2] = row[c2], row[c1]
+    print_matrix(b)
+
+
+# 9.8
+def task8(a):
+    print_matrix(sorted(a, key=sum))
+
+
+# 9.9
+def task9(a):
+    if not is_square(a):
+        print("Помилка: матриця має бути квадратною")
+        return
+    print_matrix(zip(*a[::-1]))
+
+
+# 9.10
+def task10(a):
+    print("Введіть другу матрицю:")
+    b = read_matrix()
+    if len(a[0]) != len(b):
+        print("Помилка: несумісні розміри матриць")
+        return
+    product = [[sum(x * y for x, y in zip(row, col)) for col in zip(*b)]
+               for row in a]
+    print_matrix(product)
+
+
+MENU = """
+ 1 - сума, максимум, мінімум
+ 2 - суми рядків і стовпців
+ 3 - транспонування
+ 4 - суми діагоналей
+ 5 - суми над і під головною діагоналлю
+ 6 - кількість додатних, від'ємних і нулів
+ 7 - перестановка рядків і стовпців
+ 8 - сортування рядків за сумою
+ 9 - поворот на 90 градусів
+10 - множення матриць
+11 - ввести нову матрицю
+ 0 - вихід"""
+
+
+def input_matrix():
+    while True:
+        print("Введіть розміри та матрицю:")
+        try:
+            a = read_matrix()
+            if a and a[0]:
+                return a
+            print("Помилка: матриця порожня")
+        except ValueError as error:
+            print("Помилка введення:", error)
+
+
+def main():
+    tasks = [task1, task2, task3, task4, task5,
+             task6, task7, task8, task9, task10]
+    a = input_matrix()
+    while True:
+        print(MENU)
+        choice = input("Ваш вибір: ").strip()
+        if choice == "0":
+            break
+        if choice == "11":
+            a = input_matrix()
+        elif choice in [str(k) for k in range(1, 11)]:
+            try:
+                tasks[int(choice) - 1](a)
+            except ValueError as error:
+                print("Помилка введення:", error)
+        else:
+            print("Помилка: немає такого пункту")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,261 @@
+"""Практичні завдання до розділу 10: ітерація та рекурсія."""
+
+from time import perf_counter
+
+
+# 10.1 Факторіал
+def factorial_iter(n):
+    """Повертає n! для цілого n >= 0 (ітеративно)."""
+    result = 1
+    for i in range(2, n + 1):
+        result *= i
+    return result
+
+
+def factorial_rec(n):
+    """Повертає n! для цілого n >= 0 (рекурсивно)."""
+    if n <= 1:
+        return 1
+    return n * factorial_rec(n - 1)
+
+
+# 10.2 Сума цифр
+def digit_sum_iter(n):
+    """Повертає суму цифр цілого числа n >= 0 (ітеративно)."""
+    total = 0
+    while n > 0:
+        total += n % 10
+        n //= 10
+    return total
+
+
+def digit_sum_rec(n):
+    """Повертає суму цифр цілого числа n >= 0 (рекурсивно)."""
+    if n < 10:
+        return n
+    return n % 10 + digit_sum_rec(n // 10)
+
+
+# 10.3 Кількість цифр
+def digit_count_iter(n):
+    """Повертає кількість цифр цілого числа n >= 0 (ітеративно)."""
+    count = 1
+    while n >= 10:
+        n //= 10
+        count += 1
+    return count
+
+
+def digit_count_rec(n):
+    """Повертає кількість цифр цілого числа n >= 0 (рекурсивно)."""
+    if n < 10:
+        return 1
+    return 1 + digit_count_rec(n // 10)
+
+
+# 10.4 Степінь
+def power_iter(a, n):
+    """Повертає a в степені n, де n >= 0 ціле (ітеративно)."""
+    result = 1
+    for _ in range(n):
+        result *= a
+    return result
+
+
+def power_rec(a, n):
+    """Повертає a в степені n, де n >= 0 ціле (рекурсивно, O(log n))."""
+    if n == 0:
+        return 1
+    half = power_rec(a, n // 2)  # обчислюємо половину лише один раз
+    if n % 2 == 0:
+        return half * half
+    return half * half * a
+
+
+# 10.5 НСД
+def gcd_iter(a, b):
+    """Повертає НСД чисел a >= 0 та b >= 0 (ітеративно, алгоритм Евкліда)."""
+    while b != 0:
+        a, b = b, a % b
+    return a
+
+
+def gcd_rec(a, b):
+    """Повертає НСД чисел a >= 0 та b >= 0 (рекурсивно, алгоритм Евкліда)."""
+    if b == 0:
+        return a
+    return gcd_rec(b, a % b)
+
+
+# 10.6 Фібоначчі
+def fib_iter(n):
+    """Повертає n-те число Фібоначчі, n >= 0 (ітеративно)."""
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+
+def fib_rec(n, memo=None):
+    """Повертає n-те число Фібоначчі, n >= 0 (рекурсія з мемоізацією).
+
+    memo - словник уже обчислених значень (створюється автоматично).
+    """
+    if memo is None:
+        memo = {}
+    if n < 2:
+        return n
+    if n not in memo:
+        memo[n] = fib_rec(n - 1, memo) + fib_rec(n - 2, memo)
+    return memo[n]
+
+
+def fib_naive(n):
+    """Повертає n-те число Фібоначчі (рекурсія без мемоізації)."""
+    if n < 2:
+        return n
+    return fib_naive(n - 1) + fib_naive(n - 2)
+
+
+# 10.7 Число навпаки
+def reverse_number_iter(n):
+    """Повертає число n >= 0 із цифрами у зворотному порядку (ітеративно)."""
+    result = 0
+    while n > 0:
+        result = result * 10 + n % 10
+        n //= 10
+    return result
+
+
+def reverse_number_rec(n, result=0):
+    """Повертає число n >= 0 із цифрами у зворотному порядку (рекурсивно).
+
+    result - накопичена частина відповіді.
+    """
+    if n == 0:
+        return result
+    return reverse_number_rec(n // 10, result * 10 + n % 10)
+
+
+# 10.8 Паліндром
+def is_palindrome_iter(s):
+    """Повертає True, якщо рядок s є паліндромом (ітеративно).
+
+    Регістр і всі символи, крім літер, ігноруються.
+    """
+    letters = [c.lower() for c in s if c.isalpha()]
+    left, right = 0, len(letters) - 1
+    while left < right:
+        if letters[left] != letters[right]:
+            return False
+        left += 1
+        right -= 1
+    return True
+
+
+def is_palindrome_rec(s):
+    """Повертає True, якщо рядок s є паліндромом (рекурсивно).
+
+    Регістр і всі символи, крім літер, ігноруються.
+    """
+    letters = "".join(c.lower() for c in s if c.isalpha())
+    if len(letters) < 2:
+        return True
+    if letters[0] != letters[-1]:
+        return False
+    return is_palindrome_rec(letters[1:-1])
+
+
+# 10.9 Сума списку
+def list_sum_iter(a):
+    """Повертає суму елементів списку чисел a (ітеративно)."""
+    total = 0
+    for x in a:
+        total += x
+    return total
+
+
+def list_sum_rec(a):
+    """Повертає суму елементів списку чисел a (перший елемент + решта)."""
+    if not a:
+        return 0
+    return a[0] + list_sum_rec(a[1:])
+
+
+# 10.10 Двійковий запис
+def binary_iter(n):
+    """Повертає двійковий запис числа n >= 0 у вигляді рядка (ітеративно)."""
+    if n == 0:
+        return "0"
+    result = ""
+    while n > 0:
+        result = str(n % 2) + result
+        n //= 2
+    return result
+
+
+def binary_rec(n):
+    """Повертає двійковий запис числа n >= 0 у вигляді рядка (рекурсивно)."""
+    if n < 2:
+        return str(n)
+    return binary_rec(n // 2) + str(n % 2)
+
+
+# Тести: (назва, ітеративна, рекурсивна, [(аргументи, очікуваний результат)])
+TASKS = [
+    ("10.1 factorial", factorial_iter, factorial_rec,
+     [((0,), 1), ((1,), 1), ((5,), 120), ((10,), 3628800)]),
+    ("10.2 digit_sum", digit_sum_iter, digit_sum_rec,
+     [((0,), 0), ((7,), 7), ((12345,), 15)]),
+    ("10.3 digit_count", digit_count_iter, digit_count_rec,
+     [((0,), 1), ((7,), 1), ((70500,), 5)]),
+    ("10.4 power", power_iter, power_rec,
+     [((2, 10), 1024), ((5, 0), 1), ((3, 4), 81)]),
+    ("10.5 gcd", gcd_iter, gcd_rec,
+     [((48, 18), 6), ((17, 5), 1), ((12, 0), 12)]),
+    ("10.6 fib", fib_iter, fib_rec,
+     [((0,), 0), ((1,), 1), ((10,), 55), ((30,), 832040)]),
+    ("10.7 reverse_number", reverse_number_iter, reverse_number_rec,
+     [((12345,), 54321), ((7,), 7), ((1200,), 21)]),
+    ("10.8 is_palindrome", is_palindrome_iter, is_palindrome_rec,
+     [(("rotator",), True), (("program",), False), (("",), True)]),
+    ("10.9 list_sum", list_sum_iter, list_sum_rec,
+     [(([],), 0), (([5],), 5), (([1, 2, 3, 4],), 10)]),
+    ("10.10 binary", binary_iter, binary_rec,
+     [((0,), "0"), ((1,), "1"), ((10,), "1010"), ((255,), "11111111")]),
+]
+
+
+def run_tests():
+    """Перевіряє всі функції через assert і повертає список звітів."""
+    report = []
+    for name, f_iter, f_rec, cases in TASKS:
+        for args, expected in cases:
+            assert f_iter(*args) == expected, f"{name} iter {args}"
+            assert f_rec(*args) == expected, f"{name} rec {args}"
+        report.append(f"{name}: OK ({len(cases)} тести)")
+    return report
+
+
+def measure(func, n):
+    """Повертає (результат func(n), час виконання в секундах)."""
+    start = perf_counter()
+    result = func(n)
+    return result, perf_counter() - start
+
+
+def main():
+    """Запускає тести та порівнює час обчислення fib(35)."""
+    for line in run_tests():
+        print(line)
+
+    print("\nПорівняння часу для fib(35):")
+    for title, func in (("наївна рекурсія", fib_naive),
+                        ("з мемоізацією", fib_rec),
+                        ("ітеративна", fib_iter)):
+        result, seconds = measure(func, 35)
+        print(f"  {title:<16} результат={result}  час={seconds:.6f} с")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,136 @@
+# Лабораторна робота №2. Системи числення в ЕОМ
+from datetime import datetime
+
+
+def to_binary(n):
+    """Переведення 10 -> 2 послідовним діленням на 2."""
+    if n == 0:
+        print("  0(10) = 0(2)")
+        return "0"
+    number, digits = n, ""
+    while n > 0:
+        print(f"  {n:>6} : 2 = {n // 2:>6}, залишок {n % 2}")
+        digits = str(n % 2) + digits  # залишки у зворотному порядку
+        n //= 2
+    print(f"  {number}(10) = {digits}(2)")
+    return digits
+
+
+def add_binary(a, b):
+    """Порозрядне додавання двох двійкових чисел."""
+    size = max(len(a), len(b))
+    x, y = a.zfill(size), b.zfill(size)
+    carry, result = 0, ""
+    for i in range(size - 1, -1, -1):
+        s = int(x[i]) + int(y[i]) + carry
+        result = str(s % 2) + result
+        carry = s // 2
+    if carry:
+        result = "1" + result
+    width = len(result) + 2
+    print(f"  {a:>{width}}")
+    print(f"+ {b:>{width - 2}}")
+    print("  " + "-" * width)
+    print(f"  {result:>{width}}")
+    return result
+
+
+def multiply_binary(a, b):
+    """Множення в стовпчик: зсуви та додавання."""
+    partials = [(a if bit == "1" else "0" * len(a)) + " " * shift
+                for shift, bit in enumerate(reversed(b))]
+    total = 0
+    for shift, bit in enumerate(reversed(b)):
+        if bit == "1":
+            total += int(a, 2) << shift
+    result = format(total, "b")
+    width = max(len(a) + len(b), len(result)) + 2
+    print(f"  {a:>{width}}")
+    print(f"* {b:>{width - 2}}")
+    print("  " + "-" * width)
+    for p in partials:
+        print(f"  {p:>{width}}")
+    print("  " + "-" * width)
+    print(f"  {result:>{width}}")
+    return result
+
+
+def to_decimal(b):
+    """Переведення 2 -> 10 за степенями двійки."""
+    terms = [f"{d}*2^{len(b) - 1 - i}" for i, d in enumerate(b)]
+    value = sum(int(d) * 2 ** (len(b) - 1 - i) for i, d in enumerate(b))
+    print(f"  {b}(2) = {' + '.join(terms)} = {value}(10)")
+    return value
+
+
+def read_date(prompt):
+    while True:
+        text = input(prompt + " (ДД.ММ.РРРР): ").strip()
+        try:
+            return datetime.strptime(text, "%d.%m.%Y")
+        except ValueError:
+            print("  Неправильна дата. Приклад: 05.09.2007")
+
+
+def read_year(prompt):
+    while True:
+        text = input(prompt + " (РРРР): ").strip()
+        if text.isdigit() and len(text) == 4:
+            return int(text)
+        print("  Введіть рік чотирма цифрами.")
+
+
+def date_difference(date):
+    ddmm = date.day * 100 + date.month
+    diff = abs(ddmm - date.year)
+    print(f"  |{ddmm:04d} - {date.year}| = {diff}")
+    return diff
+
+
+def main():
+    print("Лабораторна робота №2. Двійкова система числення\n")
+    student = read_date("Дата народження студента")
+    admission = read_year("Рік вступу до ЗВО")
+    mother = read_date("Дата народження матері")
+    father = read_date("Дата народження батька (або родича)")
+
+    print("\nЗавдання 1")
+    n1 = to_binary(date_difference(student))
+
+    print("\nЗавдання 2")
+    n2 = to_binary(admission)
+
+    print("\nЗавдання 3: сума чисел із пунктів 1 і 2")
+    s3 = add_binary(n1, n2)
+
+    print("\nЗавдання 4")
+    n4 = to_binary(date_difference(mother))
+
+    print("\nЗавдання 5")
+    diff5 = abs(admission - 2000)
+    print(f"  |{admission} - 2000| = {diff5}")
+    n5 = to_binary(diff5)
+
+    print("\nЗавдання 6: добуток чисел із пунктів 4 і 5")
+    p6 = multiply_binary(n4, n5)
+
+    print("\nЗавдання 7")
+    n7 = to_binary(date_difference(father))
+
+    print("\nЗавдання 8: сума чисел із пунктів 1, 4, 7")
+    print("Крок 1:")
+    partial = add_binary(n1, n4)
+    print("Крок 2:")
+    s8 = add_binary(partial, n7)
+    print("Переведення в десяткову систему:")
+    d8 = to_decimal(s8)
+
+    print("\nВідповіді")
+    for number, value in enumerate([n1, n2, s3, n4, n5, p6, n7, s8], 1):
+        print(f"  {number}) {value}(2) = {int(value, 2)}(10)")
+    print(f"  Результат завдання 8 у десятковій системі: {d8}")
+
+
+if __name__ == "__main__":
+    main()
+    input("\nНатисніть Enter, щоб вийти...")

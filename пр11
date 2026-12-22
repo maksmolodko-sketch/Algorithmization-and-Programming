@@ -1,0 +1,281 @@
+"""Практичні завдання до розділу 11: сортування та пошук.
+
+sort(), index() та оператор перевірки входження in не використовуються
+("for ... in" - це лише синтаксис циклу). sorted() потрібна тільки
+для перевірки результатів і порівняння часу (11.10).
+"""
+import random
+import time
+
+TESTS = {
+    "A": [5, 2, 9, 1, 5, 6],   # звичайний, з повтором
+    "B": [1, 2, 3, 4, 5],      # вже відсортований
+    "C": [5, 4, 3, 2, 1],      # зворотний порядок
+    "D": [],                   # порожній
+    "E": [7],                  # один елемент
+}
+
+
+# 11.1 Сортування вибором
+def selection_sort(data):
+    a = data[:]
+    comps = swaps = 0
+    for i in range(len(a) - 1):
+        m = i
+        for j in range(i + 1, len(a)):
+            comps += 1
+            if a[j] < a[m]:
+                m = j
+        if m != i:
+            a[i], a[m] = a[m], a[i]
+            swaps += 1
+    return a, comps, swaps
+
+
+# 11.2 Сортування вставками (замість обмінів рахуємо зсуви)
+def insertion_sort(data):
+    a = data[:]
+    comps = shifts = 0
+    for i in range(1, len(a)):
+        x = a[i]
+        j = i - 1
+        while j >= 0:
+            comps += 1
+            if a[j] <= x:
+                break
+            a[j + 1] = a[j]
+            shifts += 1
+            j -= 1
+        a[j + 1] = x
+    return a, comps, shifts
+
+
+# 11.3 Бульбашка з достроковим виходом
+def bubble_sort(data):
+    a = data[:]
+    comps = swaps = passes = 0
+    for end in range(len(a) - 1, 0, -1):
+        passes += 1
+        changed = False
+        for j in range(end):
+            comps += 1
+            if a[j] > a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+                swaps += 1
+                changed = True
+        if not changed:
+            break
+    return a, comps, swaps, passes
+
+
+# 11.4 та 11.6 Сортування злиттям: за ключем і за спаданням
+def merge_sort(data, key=None, reverse=False):
+    """Повертає (список, порівняння, записи, максимальна глибина).
+    Перший виклик має глибину 1. Сортування стабільне."""
+    comps = writes = max_depth = 0
+
+    def value(x):
+        return x if key is None else key(x)
+
+    def solve(a, depth):
+        nonlocal comps, writes, max_depth
+        if depth > max_depth:
+            max_depth = depth
+        if len(a) <= 1:
+            return a[:]
+        mid = len(a) // 2
+        left = solve(a[:mid], depth + 1)
+        right = solve(a[mid:], depth + 1)
+        result = []
+        i = j = 0
+        while i < len(left) and j < len(right):
+            comps += 1
+            if reverse:
+                take_right = value(right[j]) > value(left[i])
+            else:
+                take_right = value(right[j]) < value(left[i])
+            if take_right:
+                result.append(right[j])
+                j += 1
+            else:
+                result.append(left[i])
+                i += 1
+        result.extend(left[i:])
+        result.extend(right[j:])
+        writes += len(result)
+        return result
+
+    return solve(data, 1), comps, writes, max_depth
+
+
+# 11.5 Швидке сортування (опорний елемент - останній, схема Ломуто)
+def quick_sort(data):
+    a = data[:]
+    comps = swaps = max_depth = 0
+
+    def swap(i, j):
+        nonlocal swaps
+        if i != j:
+            a[i], a[j] = a[j], a[i]
+            swaps += 1
+
+    def solve(lo, hi, depth):
+        nonlocal comps, max_depth
+        if lo >= hi:
+            return
+        if depth > max_depth:
+            max_depth = depth
+        pivot = a[hi]
+        border = lo
+        for j in range(lo, hi):
+            comps += 1
+            if a[j] <= pivot:
+                swap(border, j)
+                border += 1
+        swap(border, hi)
+        solve(lo, border - 1, depth + 1)
+        solve(border + 1, hi, depth + 1)
+
+    solve(0, len(a) - 1, 1)
+    return a, comps, swaps, max_depth
+
+
+# 11.7 Лінійний пошук: (індекс, кількість порівнянь)
+def linear_search(a, target):
+    comps = 0
+    for i in range(len(a)):
+        comps += 1
+        if a[i] == target:
+            return i, comps
+    return -1, comps
+
+
+# 11.8 Бінарний пошук ітеративно: (індекс, список перевірених mid)
+# Якщо є повтори, повертає індекс одного з них, не обов'язково першого.
+def binary_search(a, target):
+    lo, hi = 0, len(a) - 1
+    mids = []
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        mids.append(mid)
+        if a[mid] == target:
+            return mid, mids
+        if a[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1, mids
+
+
+# 11.9 Бінарний пошук рекурсивно
+def binary_search_rec(a, target, lo=0, hi=None):
+    if hi is None:
+        hi = len(a) - 1
+    if lo > hi:
+        return -1
+    mid = (lo + hi) // 2
+    if a[mid] == target:
+        return mid
+    if a[mid] < target:
+        return binary_search_rec(a, target, mid + 1, hi)
+    return binary_search_rec(a, target, lo, mid - 1)
+
+
+def title(text):
+    print(f"\n=== {text} ===")
+
+
+def run_tests(func, moves_name):
+    for name, data in TESTS.items():
+        result = func(data)
+        ok = "OK" if result[0] == sorted(data) else "ПОМИЛКА"
+        line = (f"{name}: {str(result[0]):22} порівнянь: {result[1]:3}  "
+                f"{moves_name}: {result[2]:3}")
+        if func is bubble_sort:
+            line += f"  проходів: {result[3]}"
+        print(line, "", ok)
+
+
+def main():
+    title("11.1 Сортування вибором")
+    run_tests(selection_sort, "обмінів")
+    print("Порівнянь завжди n(n-1)/2, порядок даних на це не впливає.")
+
+    title("11.2 Сортування вставками")
+    run_tests(insertion_sort, "зсувів")
+    print("B: кожен елемент уже на місці, 1 порівняння і 0 зсувів: O(n).")
+    print("C: кожен елемент їде на самий початок, n(n-1)/2 зсувів: O(n^2).")
+    print("A: проміжний випадок, зсувів стільки, скільки інверсій у списку.")
+
+    title("11.3 Бульбашка з достроковим виходом")
+    run_tests(bubble_sort, "обмінів")
+    print(f"Проходів на B: {bubble_sort(TESTS['B'])[3]} "
+          "(обмінів не було, тому цикл зупинився).")
+
+    title("11.4 Сортування злиттям")
+    run_tests(merge_sort, "записів")
+    print(f"Глибина рекурсії для A: {merge_sort(TESTS['A'])[3]} "
+          "(перший виклик = 1)")
+
+    title("11.5 Швидке сортування")
+    run_tests(quick_sort, "обмінів")
+    print("\nНайгірший випадок: вже відсортований список, бо останній")
+    print("елемент завжди максимальний і поділ виходить n-1 та 0.")
+    n = 100
+    mixed = list(range(n))
+    random.Random(1).shuffle(mixed)
+    for label, data in (("відсортований", list(range(n))),
+                        ("перемішаний", mixed)):
+        _, comps, _, depth = quick_sort(data)
+        print(f"n={n}, {label:14} порівнянь: {comps:5}  глибина: {depth}")
+
+    title("11.6 За спаданням і за модулем")
+    for name, data in TESTS.items():
+        result = merge_sort(data, reverse=True)[0]
+        ok = "OK" if result == sorted(data, reverse=True) else "ПОМИЛКА"
+        print(f"{name} за спаданням: {result}  {ok}")
+    data = [-5, 2, -1, 3]
+    print(f"{data} за модулем -> {merge_sort(data, key=abs)[0]}")
+
+    title("11.7 Лінійний пошук")
+    for target in (9, 100):
+        index, comps = linear_search(TESTS["A"], target)
+        print(f"A, {target} -> індекс {index} (порівнянь: {comps})")
+
+    title("11.8 Бінарний пошук (ітеративний)")
+    arr = [1, 3, 5, 7, 9, 11]
+    index, mids = binary_search(arr, 9)
+    print(f"{arr}, 9 -> mid: {mids} -> індекс {index}")
+
+    title("11.9 Рекурсивний проти ітеративного")
+    all_ok = True
+    for a in (arr, TESTS["B"], TESTS["D"], TESTS["E"]):
+        targets = a + [-10, 0, 4, 6, 8, 100]
+        for t in targets:
+            if binary_search(a, t)[0] != binary_search_rec(a, t):
+                all_ok = False
+                print(f"Розбіжність: {a}, {t}")
+    print("Результати збігаються" if all_ok else "Є розбіжності")
+
+    title("11.10 Час на 2000 випадкових елементах")
+    big = [random.randint(-10000, 10000) for _ in range(2000)]
+    expected = sorted(big)
+    sorts = (("selection", selection_sort), ("insertion", insertion_sort),
+             ("bubble", bubble_sort), ("merge", merge_sort),
+             ("quick", quick_sort), ("sorted()", sorted))
+    print(f"{'алгоритм':12}{'час, с':>10}")
+    print("-" * 22)
+    for name, func in sorts:
+        start = time.perf_counter()
+        result = func(big)
+        elapsed = time.perf_counter() - start
+        if func is not sorted:
+            result = result[0]
+        mark = "" if result == expected else "  ПОМИЛКА"
+        print(f"{name:12}{elapsed:10.4f}{mark}")
+    print("\nselection, insertion, bubble: O(n^2); merge, quick: O(n log n)")
+    print("у середньому. sorted() найшвидша, бо написана мовою C (Timsort).")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,351 @@
+"""Практичні завдання до розділу 15: складність алгоритмів.
+
+Запуск:  python chapter15.py
+Результат друкується на екран і зберігається у report.md.
+"""
+import heapq
+import random
+import time
+from bisect import bisect_left
+from collections import Counter, deque
+from math import isqrt
+
+SIZES = (1000, 2000, 4000)
+
+
+# 15.1 Дублікати
+def dup_naive(a):
+    # пар (i, j): n(n-1)/2 -> O(n^2); пам'ять O(1)
+    for i in range(len(a)):
+        for j in range(i + 1, len(a)):
+            if a[i] == a[j]:
+                return True
+    return False
+
+
+def dup_set(a):
+    # n вставок по O(1) у середньому -> O(n); пам'ять O(n)
+    seen = set()
+    for x in a:
+        if x in seen:
+            return True
+        seen.add(x)
+    return False
+
+
+# 15.2 Спільні елементи
+def common_naive(data):
+    a, b = data
+    # для кожного з n елементів перегляд до m елементів -> O(n*m)
+    return [x for x in a if x in b]
+
+
+def common_set(data):
+    a, b = data
+    s = set(b)                      # O(m)
+    return [x for x in a if x in s]  # O(n)
+
+
+# 15.3 Побудова рядка
+def str_naive(n):
+    s = ""
+    for _ in range(n):
+        keep = s        # друге посилання вимикає оптимізацію CPython
+        s = keep + "x"  # копіюється len(s) символів: 0+1+...+(n-1) -> O(n^2)
+    return s
+
+
+def str_join(n):
+    parts = []
+    for _ in range(n):
+        parts.append("x")  # O(1) амортизовано
+    return "".join(parts)  # O(n)
+
+
+# 15.4 Частоти
+def freq_naive(a):
+    # a.count(x) проходить весь список: n * n -> O(n^2); пам'ять O(u)
+    return {x: a.count(x) for x in a}
+
+
+def freq_dict(a):
+    d = {}
+    for x in a:
+        d[x] = d.get(x, 0) + 1  # O(1) -> разом O(n)
+    return d
+
+
+# 15.5 q = 1000 запитів
+def search_naive(data):
+    a, queries = data
+    return [x in a for x in queries]  # O(q*n); пам'ять O(q) на відповіді
+
+
+def search_binary(data):
+    a, queries = data
+    s = sorted(a)  # O(n log n)
+    result = []
+    for x in queries:  # q * O(log n)
+        i = bisect_left(s, x)
+        result.append(i < len(s) and s[i] == x)
+    return result
+
+
+def search_set(data):
+    a, queries = data
+    s = set(a)                        # O(n)
+    return [x in s for x in queries]  # O(q)
+
+
+# 15.6 Фібоначчі
+def fib_naive(n):
+    # дерево викликів росте як 1.618^n (верхня оцінка O(2^n)); стек O(n)
+    return n if n < 2 else fib_naive(n - 1) + fib_naive(n - 2)
+
+
+def fib_iter(n):
+    a, b = 0, 1
+    for _ in range(n):  # n кроків; дві змінні
+        a, b = b, a + b
+    return a
+
+
+# 15.7 Додавання на початок
+def front_insert(n):
+    a = []
+    for x in range(n):
+        a.insert(0, x)  # зсуває всі елементи: 0+1+...+(n-1) -> O(n^2)
+    return a
+
+
+def front_reverse(n):
+    a = []
+    for x in range(n):
+        a.append(x)  # O(1)
+    a.reverse()      # O(n)
+    return a
+
+
+def front_deque(n):
+    a = deque()
+    for x in range(n):
+        a.appendleft(x)  # O(1)
+    return a
+
+
+# 15.8 Пара із заданою сумою
+def pair_naive(data):
+    a, target = data
+    for i in range(len(a)):  # n(n-1)/2 пар -> O(n^2)
+        for j in range(i + 1, len(a)):
+            if a[i] + a[j] == target:
+                return a[i], a[j]
+    return None
+
+
+def pair_dict(data):
+    a, target = data
+    seen = {}
+    for i, x in enumerate(a):  # O(n), пам'ять O(n)
+        if target - x in seen:
+            return target - x, x
+        seen[x] = i
+    return None
+
+
+# 15.9 k найбільших
+def top_naive(data):
+    a, k = data
+    rest, result = list(a), []
+    for _ in range(min(k, len(rest))):
+        m = max(rest)   # O(n)
+        rest.remove(m)  # O(n)
+        result.append(m)
+    return result       # O(k*n); пам'ять O(n)
+
+
+def top_sort(data):
+    a, k = data
+    return sorted(a, reverse=True)[:k]  # O(n log n); пам'ять O(n)
+
+
+def top_heap(data):
+    a, k = data
+    return heapq.nlargest(k, a)  # O(n log k); пам'ять O(k)
+
+
+# 15.10 Прості числа
+def prime_naive(n):
+    if n < 2:
+        return False
+    for d in range(2, n):  # O(n)
+        if n % d == 0:
+            return False
+    return True
+
+
+def prime_sqrt(n):
+    if n < 2:
+        return False
+    for d in range(2, isqrt(n) + 1):  # O(sqrt(n))
+        if n % d == 0:
+            return False
+    return True
+
+
+def primes_trial(n):
+    # n перевірок по O(sqrt(n)) -> O(n*sqrt(n))
+    return [x for x in range(2, n + 1) if prime_sqrt(x)]
+
+
+def primes_sieve(n):
+    # O(n log log n); пам'ять O(n)
+    is_prime = bytearray([1]) * (n + 1)
+    is_prime[0:2] = b"\x00\x00"
+    for p in range(2, isqrt(n) + 1):
+        if is_prime[p]:
+            is_prime[p * p::p] = bytes(len(range(p * p, n + 1, p)))
+    return [i for i in range(n + 1) if is_prime[i]]
+
+
+# ---------- Вимірювання ----------
+def measure(solve, data, repeats=5, min_time=0.01):
+    """Найкращий середній час одного виклику (зменшує шум таймера)."""
+    best = float("inf")
+    for _ in range(repeats):
+        calls = 0
+        t0 = time.perf_counter()
+        while True:
+            solve(data)
+            calls += 1
+            elapsed = time.perf_counter() - t0
+            if elapsed >= min_time:
+                break
+        best = min(best, elapsed / calls)
+    return best
+
+
+def largest_prime(n):
+    while not prime_sqrt(n):
+        n -= 1
+    return n
+
+
+def make_queries(n):
+    a = random.sample(range(10 * n), n)
+    # половина запитів є в масиві, половини немає
+    q = random.choices(a, k=500) + [-i for i in range(1, 501)]
+    return a, q
+
+
+# (номер, генератор даних для n, [(назва, функція, час, пам'ять)])
+TASKS = [
+    ("15.1", lambda n: random.sample(range(10 * n), n), [  # без дублікатів
+        ("два цикли", dup_naive, "O(n²)", "O(1)"),
+        ("множина", dup_set, "O(n)", "O(n)")]),
+    ("15.2", lambda n: (list(range(n)), list(range(n // 2, n + n // 2))), [
+        ("x in list", common_naive, "O(n·m)", "O(n)"),
+        ("set(b)", common_set, "O(n+m)", "O(n+m)")]),
+    ("15.3", lambda n: n, [
+        ("keep + ch", str_naive, "O(n²)", "O(n)"),
+        ("join", str_join, "O(n)", "O(n)")]),
+    ("15.4", lambda n: [random.randrange(n) for _ in range(n)], [
+        ("count", freq_naive, "O(n²)", "O(n)"),
+        ("словник", freq_dict, "O(n)", "O(n)")]),
+    ("15.5", make_queries, [
+        ("лінійний пошук", search_naive, "O(q·n)", "O(q)"),
+        ("sort + bisect", search_binary, "O((n+q) log n)", "O(n+q)"),
+        ("множина", search_set, "O(n+q)", "O(n+q)")]),
+    ("15.7", lambda n: n, [
+        ("insert(0)", front_insert, "O(n²)", "O(n)"),
+        ("append+reverse", front_reverse, "O(n)", "O(n)"),
+        ("deque", front_deque, "O(n)", "O(n)")]),
+    # пари з сумою -1 не існує: найгірший випадок
+    ("15.8", lambda n: (random.sample(range(10 * n), n), -1), [
+        ("два цикли", pair_naive, "O(n²)", "O(1)"),
+        ("словник", pair_dict, "O(n)", "O(n)")]),
+    ("15.9 k=10", lambda n: (random.sample(range(10 * n), n), 10), [
+        ("max+remove", top_naive, "O(k·n)", "O(n)"),
+        ("sorted", top_sort, "O(n log n)", "O(n)"),
+        ("nlargest", top_heap, "O(n log k)", "O(k)")]),
+    ("15.9 k=1000", lambda n: (random.sample(range(10 * n), n), 1000), [
+        ("max+remove", top_naive, "O(k·n)", "O(n)"),
+        ("sorted", top_sort, "O(n log n)", "O(n)"),
+        ("nlargest", top_heap, "O(n log k)", "O(k)")]),
+    ("15.10 одне", largest_prime, [  # найбільше просте <= n
+        ("до n", prime_naive, "O(n)", "O(1)"),
+        ("до √n", prime_sqrt, "O(√n)", "O(1)")]),
+    ("15.10 усі", lambda n: n, [
+        ("перебір до √", primes_trial, "O(n√n)", "O(π(n))"),
+        ("решето", primes_sieve, "O(n log log n)", "O(n)")]),
+]
+
+HEADER = ["Задача", "Метод", "Час", "Пам'ять"]
+
+
+def fmt(t):
+    return f"{t:.7f} s"
+
+
+def table(header, rows):
+    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    lines += ["| " + " | ".join(r) + " |" for r in rows]
+    return "\n".join(lines)
+
+
+def run(task, make_data, variants, sizes):
+    data = {n: make_data(n) for n in sizes}
+    # перевірка: усі варіанти мають давати однакову відповідь
+    for n in sizes:
+        answers = [f(data[n]) for _, f, _, _ in variants]
+        answers = [list(x) if isinstance(x, deque) else x for x in answers]
+        assert all(x == answers[0] for x in answers), f"Помилка в {task}"
+    rows = []
+    for name, f, tc, mc in variants:
+        t = [measure(f, data[n]) for n in sizes]
+        growth = f"×{t[1] / t[0]:.1f} → ×{t[2] / t[1]:.1f}"
+        rows.append([task, name, tc, mc, *map(fmt, t), growth])
+    return rows
+
+
+def main():
+    random.seed(15)
+    rows = []
+    for task, make_data, variants in TASKS:
+        print("Вимірюю", task)
+        rows += run(task, make_data, variants, SIZES)
+    main_table = table(
+        HEADER + [f"t({n})" for n in SIZES] + ["Ріст"], rows)
+
+    print("Вимірюю 15.3 на великих n")
+    big = (100_000, 200_000, 400_000)
+    big_rows = []
+    for name, f, tc, mc in TASKS[2][2]:
+        t = [measure(f, n, repeats=1) for n in big]
+        big_rows.append(["15.3", name, tc, mc, *map(fmt, t),
+                         f"×{t[1] / t[0]:.1f} → ×{t[2] / t[1]:.1f}"])
+    big_table = table(HEADER + [f"t({n})" for n in big] + ["Ріст"], big_rows)
+
+    print("Вимірюю 15.6")
+    fib_ns = (25, 30, 32)
+    fib_rows = []
+    for name, f, tc, mc in (("рекурсія", fib_naive, "O(2ⁿ)", "O(n)"),
+                            ("ітерація", fib_iter, "O(n)", "O(1)")):
+        assert [f(n) for n in fib_ns] == [75025, 832040, 2178309]
+        t = [measure(f, n, repeats=3) for n in fib_ns]
+        fib_rows.append(["15.6", name, tc, mc, *map(fmt, t),
+                         f"×{t[1] / t[0]:.1f} → ×{t[2] / t[1]:.1f}"])
+    fib_table = table(HEADER + [f"t({n})" for n in fib_ns] + ["Ріст"], fib_rows)
+
+    report = "\n\n".join([
+        "# Звіт: розділ 15", main_table,
+        "## 15.3 на великих n", big_table,
+        "## 15.6 Фібоначчі", fib_table,
+    ])
+    print("\n" + report)
+    with open("report.md", "w", encoding="utf-8") as out:
+        out.write(report + "\n")
+
+
+if __name__ == "__main__":
+    main()

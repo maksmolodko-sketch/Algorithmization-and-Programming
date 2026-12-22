@@ -1,0 +1,159 @@
+"""Практичні завдання до розділу 12: словники, множини, кортежі."""
+
+
+def count_items(items):
+    """Частотний словник. Час O(n) у середньому, пам'ять O(k)."""
+    freq = {}
+    for item in items:
+        freq[item] = freq.get(item, 0) + 1
+    return freq
+
+
+# 12.1
+# Структура: dict (символ -> кількість), бо доступ за ключем O(1).
+# Складність: O(n + k log k), k - кількість різних символів.
+def top_chars(s, limit=3):
+    freq = count_items(ch for ch in s if not ch.isspace())
+    return sorted(freq.items(), key=lambda p: (-p[1], p[0]))[:limit]
+
+
+# 12.2
+# Структура: dict (слово -> кількість).
+# Складність: O(L), L - довжина тексту (у середньому).
+def repeated_words(s):
+    freq = count_items(s.lower().split())
+    return {word: n for word, n in freq.items() if n > 1}
+
+
+# 12.3
+# set прибирає дублікати, але не гарантує порядок.
+# dict.fromkeys зберігає порядок першої появи (Python 3.7+).
+# Складність: обидва способи O(n).
+def unique_set(items):
+    return set(items)
+
+
+def unique_ordered(items):
+    return list(dict.fromkeys(items))
+
+
+# 12.4
+# Структура: set, бо має готові операції &, -, |.
+# Складність: O(n + m) у середньому.
+def compare_lists(x, y):
+    sx, sy = set(x), set(y)
+    return sx & sy, sx - sy, sy - sx, sx | sy
+
+
+# 12.5
+# Структура: set, перевірка належності O(1).
+# Складність: O(n + m).
+def subset_and_disjoint(x, y):
+    sx, sy = set(x), set(y)
+    return sx <= sy, sx.isdisjoint(sy)
+
+
+# 12.6
+# Вхідні пари - кортежі (незмінні записи), dict дає пошук за прізвищем.
+# Прізвища вважаємо унікальними. За рівних балів береться перший у списку.
+# Складність: O(n).
+def best_and_worst(pairs):
+    scores = dict(pairs)
+    best = max(scores, key=scores.get)
+    worst = min(scores, key=scores.get)
+    return scores, best, worst
+
+
+# 12.7
+# Структура: dict (оцінка -> список прізвищ), список зберігає порядок.
+# Складність: O(n).
+def ects(score):
+    for limit, grade in ((90, "A"), (82, "B"), (74, "C"),
+                         (64, "D"), (60, "E"), (35, "FX")):
+        if score >= limit:
+            return grade
+    return "F"
+
+
+def group_by_grade(scores):
+    groups = {}
+    for name, score in scores.items():
+        groups.setdefault(ects(score), []).append(name)
+    return dict(sorted(groups.items()))
+
+
+# 12.8
+# Результат - список кортежів, бо потрібен явний порядок.
+# Ключ-кортеж (-бал, прізвище): бал за спаданням, прізвище за зростанням.
+# Складність: O(n log n).
+def sort_scores(scores):
+    return sorted(scores.items(), key=lambda p: (-p[1], p[0]))
+
+
+# 12.9
+# Ключі словника поводяться як множини: &, -.
+# Складність: O(n + m), плюс сортування назв для стабільного виводу.
+def compare_shops(first, second):
+    common = first.keys() & second.keys()
+    cheapest = {p: min(first[p], second[p]) for p in sorted(common)}
+    only_first = sorted(first.keys() - second.keys())
+    only_second = sorted(second.keys() - first.keys())
+    return cheapest, only_first, only_second
+
+
+# 12.10
+# Структура: dict з кількістю літер (set не враховує повтори).
+# Регістр і неалфавітні символи ігноруються.
+# Складність: O(n + m).
+def is_anagram(s1, s2):
+    def letters(s):
+        return count_items(ch for ch in s.lower() if ch.isalpha())
+    return letters(s1) == letters(s2)
+
+
+def main():
+    text = ("an algorithm is a sequence of steps "
+            "an algorithm must be finite")
+    a = [3, 1, 4, 1, 5, 9, 2, 6, 5]
+    b = [1, 5, 7, 9, 11]
+    students = [("Shevchenko", 92), ("Koval", 74),
+                ("Bondar", 92), ("Tkach", 58)]
+
+    print("12.1 abracadabra:", top_chars("abracadabra"))
+    print("     text:", top_chars(text))
+
+    print("12.2", repeated_words(text))
+
+    print("12.3 set:", unique_set(a))
+    print("     порядок:", unique_ordered(a))
+
+    common, only_a, only_b, union = compare_lists(a, b)
+    print("12.4 спільні:", common)
+    print("     тільки a:", only_a)
+    print("     тільки b:", only_b)
+    print("     об'єднання:", union)
+
+    subset, disjoint = subset_and_disjoint([1, 5], b)
+    print("12.5 [1, 5] підмножина b:", subset)
+    print("     не перетинаються:", disjoint)
+
+    scores, best, worst = best_and_worst(students)
+    print(f"12.6 найкращий: {best} ({scores[best]}), "
+          f"найгірший: {worst} ({scores[worst]})")
+
+    print("12.7", group_by_grade(scores))
+    print("12.8", sort_scores(scores))
+
+    cheapest, only1, only2 = compare_shops(
+        {"bread": 25, "milk": 30}, {"bread": 23, "cheese": 90})
+    print("12.9 спільні (мін. ціна):", cheapest)
+    print("     тільки в 1:", only1)
+    print("     тільки в 2:", only2)
+
+    for s1, s2 in (("listen", "silent"), ("cat", "cut")):
+        answer = "так" if is_anagram(s1, s2) else "ні"
+        print(f"12.10 {s1} / {s2}: {answer}")
+
+
+if __name__ == "__main__":
+    main()

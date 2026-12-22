@@ -1,0 +1,137 @@
+"""Chapter 7. Practice tasks on string processing."""
+
+
+def task_1():
+    s = input("Enter a string: ")
+    if not s:
+        print("The string is empty")
+        return
+    print("Length:", len(s))
+    print("First character:", s[0])
+    print("Last character:", s[-1])
+    print("Reversed:", s[::-1])
+
+
+def task_2():
+    s = input("Enter a string: ")
+    vowels = consonants = other = 0
+    for ch in s.lower():
+        if ch in "aeiou":
+            vowels += 1
+        elif "a" <= ch <= "z":      # "y" is counted as a consonant
+            consonants += 1
+        else:
+            other += 1
+    print(f"Vowels: {vowels}, consonants: {consonants}, other: {other}")
+
+
+def task_3():
+    s = input("Enter a string: ")
+    clean = ""
+    for ch in s.lower():
+        if ch.isalnum():
+            clean += ch
+    print("yes" if clean == clean[::-1] else "no")
+
+
+def task_4():
+    words = input("Enter words separated by spaces: ").split()
+    if not words:
+        print("There are no words")
+        return
+    longest = max(words, key=len)   # the first one if several are equal
+    print("Number of words:", len(words))
+    print("Longest word:", longest)
+
+
+def task_5():
+    s = input("Enter a string: ")
+    print(f'"{" ".join(s.split())}"')
+
+
+def task_6():
+    s = input("Enter a string: ")
+    target = input("Enter a character: ")
+    if len(target) != 1:
+        print("You must enter exactly one character")
+        return
+    indices = []
+    for i in range(len(s)):
+        if s[i] == target:
+            indices.append(i)
+    print("Occurrences:", len(indices))
+    print("Indices:", *indices)
+
+
+def task_7():
+    s = input("Enter a string: ")
+    result = ""
+    count = 0
+    for ch in s:
+        if ch.isdigit():
+            result += "#"
+            count += 1
+        else:
+            result += ch
+    print(result)
+    print("Replacements:", count)
+
+
+def task_8():
+    words = input("Enter words: ").split()
+    capitalized = []
+    abbreviation = ""
+    for word in words:
+        capitalized.append(word.capitalize())
+        abbreviation += word[0].upper()
+    print(" ".join(capitalized))
+    print("Abbreviation:", abbreviation)
+
+
+def task_9():
+    s = input("Enter a string: ")
+    try:
+        k = int(input("Enter the shift k: "))
+    except ValueError:
+        print("k must be an integer")
+        return
+    result = ""
+    for ch in s:
+        if "a" <= ch <= "z":
+            result += chr((ord(ch) - ord("a") + k) % 26 + ord("a"))
+        elif "A" <= ch <= "Z":
+            result += chr((ord(ch) - ord("A") + k) % 26 + ord("A"))
+        else:
+            result += ch
+    print(result)
+
+
+def task_10():
+    s = input("Enter a string: ")
+    best_char = ""
+    best_count = 0
+    for ch in s:
+        if ch != " " and s.count(ch) > best_count:
+            best_char = ch
+            best_count = s.count(ch)
+    if best_count == 0:
+        print("There are no characters to count")
+    else:
+        print(f"'{best_char}', {best_count} times")
+
+
+def main():
+    tasks = [task_1, task_2, task_3, task_4, task_5,
+             task_6, task_7, task_8, task_9, task_10]
+    while True:
+        choice = input("\nTask number (1-10), 0 to exit: ").strip()
+        if choice == "0":
+            break
+        if choice.isdigit() and 1 <= int(choice) <= len(tasks):
+            tasks[int(choice) - 1]()
+        else:
+            print("There is no such task")
+
+
+if __name__ == "__main__":
+    main()

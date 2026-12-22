@@ -1,0 +1,26 @@
+/* Лабораторна робота №6. Типи констант */
+#include <stdio.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+/* Число з цифр дня народження (приклад: 15.03 -> 1503) */
+#define DEC_DATE 1503      /* десяткова константа */
+#define OCT_DATE 02737     /* вісімкова (починається з 0) */
+#define HEX_DATE 0x5DF     /* шістнадцяткова (починається з 0x) */
+
+int main(void)
+{
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);   /* щоб кирилиця відображалась у Windows */
+#endif
+
+    printf("\t\"Лабораторна робота: типи констант\"\n");
+    printf("\tДесяткова константа: %d\n", DEC_DATE);
+    printf("\tВісімкова константа: %#o\n", OCT_DATE);
+    printf("\tШістнадцяткова константа: %#X\n", HEX_DATE);
+
+    printf("\a\a\a");   /* три звукові сигнали */
+
+    return 0;
+}
